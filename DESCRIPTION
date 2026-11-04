@@ -11,7 +11,7 @@ Description: Implements Random-Effect Prediction Adjustment for Inference in
     Regression (REPAIR), a two-stage method for estimating relationships involving
     person- or cluster-specific intercepts and slopes from Gaussian mixed models.
     Uses a modified method-of-moments correction for sampling error in these
-    estimated random coefficients, adapting the measurement-error methods of
+    estimated random effects, adapting the measurement-error methods of
     Fuller (1987) <doi:10.1002/9780470316665>. Extracts likelihood-only predictions
     and sampling-error covariances, aligns them with unit-level data by identifier, and reports conditional
     model-based inference and analysis diagnostics. Supports adaptive step-up

@@ -7,7 +7,7 @@
 re(term, model = NULL, group = NULL)
 }
 \arguments{
-\item{term}{Random coefficient name, either a literal string (\code{re("day")})
+\item{term}{Random effect name, either a literal string (\code{re("day")})
 or an unquoted name (\code{re(day)}). Names are read literally, without evaluating
 variables in the data or formula environment. Use backticks for nonsyntactic
 names, or keep the quoted form. Use \code{"(Intercept)"} for an intercept.}

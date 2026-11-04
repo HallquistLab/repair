@@ -3,7 +3,7 @@
 #' Use only inside the structural formula passed to [repair()] or
 #' [repair_data()]. Each reference selects one scalar coefficient, not a
 #' multi-column formula term. Inspect available names with [repair_effects()].
-#' @param term Random coefficient name, either a literal string (`re("day")`)
+#' @param term Random effect name, either a literal string (`re("day")`)
 #'   or an unquoted name (`re(day)`). Names are read literally, without evaluating
 #'   variables in the data or formula environment. Use backticks for nonsyntactic
 #'   names, or keep the quoted form. Use `"(Intercept)"` for an intercept.
