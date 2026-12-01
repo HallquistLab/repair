@@ -236,7 +236,7 @@ repair_bayes_elements <- function(parts, model, backend) {
 #'   summary convention and explicit inference limitations. Recreate the snapshot
 #'   after changing a fit. The brms/rstanarm packages are optional dependencies.
 #' @examples
-#' \dontrun{
+#' \donttest{
 #' library(rstanarm)
 #' growth <- rstanarm::stan_lmer(Reaction ~ Days + (Days | Subject),
 #'   data = lme4::sleepstudy, chains = 4, seed = 42)

@@ -48,10 +48,11 @@ Priors on shared parameters still affect the inputs. \code{\link[=repair_refit]{
 See \code{vignette("bayesian-plugin", package = "repair")}.
 }
 \examples{
-\dontrun{
+\donttest{
 library(rstanarm)
 growth <- rstanarm::stan_lmer(Reaction ~ Days + (Days | Subject),
-  data = lme4::sleepstudy, chains = 4, seed = 42)
+  data = lme4::sleepstudy, chains = 4, seed = 42
+)
 measurement <- repair_bayes_plugin(growth)
 people <- data.frame(Subject = levels(lme4::sleepstudy$Subject), x = 1:18)
 fit <- repair(re("Days") ~ x, measurement, people, "Subject")
