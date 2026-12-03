@@ -26,7 +26,6 @@ Depends:
     R (>= 4.3.0)
 Imports:
     methods,
-    parallel,
     geigen,
     Rcpp (>= 1.0.12),
     S7 (>= 0.2.0),

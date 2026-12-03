@@ -9,10 +9,17 @@ bootstrap_example <- function() {
 test_that("bootstrap draws and full refits agree with an independent manual loop", {
   ex <- bootstrap_example()
   before <- list(coef = coef(ex$fit), vcov = vcov(ex$fit), scores = repair_predictions(ex$fit))
-  set.seed(572); caller <- .Random.seed; kind <- RNGkind()
-  boot <- repair_bootstrap(ex$fit, ex$repeated, ex$people, B = 4, seed = 41)
-  expect_identical(.Random.seed, caller)
-  expect_identical(RNGkind(), kind)
+  set.seed(41)
+  expected_draws <- matrix(NA_integer_, 4, nrow(ex$people))
+  for (i in seq_len(4))
+    expected_draws[i, ] <- sample.int(nrow(ex$people), nrow(ex$people), replace = TRUE)
+  expected_rng <- .Random.seed
+  set.seed(41)
+  boot <- repair_bootstrap(ex$fit, ex$repeated, ex$people, B = 4)
+  expect_identical(.Random.seed, expected_rng)
+  expect_identical(boot$draws, expected_draws)
+  expect_null(boot$rng$seed)
+  expect_identical(boot$rng$kind, RNGkind())
   expect_s3_class(boot, "repair_bootstrap")
   expect_identical(coef(boot), coef(ex$fit))
   expect_identical(boot$specification$backend, "r")
@@ -24,15 +31,9 @@ test_that("bootstrap draws and full refits agree with an independent manual loop
   expect_identical(before, list(coef = coef(ex$fit), vcov = vcov(ex$fit), scores = repair_predictions(ex$fit)))
   expect_true(all(repair_bootstrap_diagnostics(boot)$usable))
   expect_true(all(repair_bootstrap_diagnostics(boot)$n_analyzed == nrow(ex$people)))
-  on.exit({ do.call(RNGkind, as.list(kind)); assign(".Random.seed", caller, .GlobalEnv) }, add = TRUE)
-  RNGkind("L'Ecuyer-CMRG", "Inversion", "Rejection"); set.seed(41)
-  stream <- .Random.seed
   estimates <- matrix(NA_real_, 4, length(coef(ex$fit)), dimnames = dimnames(boot$replicates))
   for (i in 1:4) {
-    stream <- parallel::nextRNGStream(stream); assign(".Random.seed", stream, .GlobalEnv)
-    index <- sample.int(nrow(ex$people), nrow(ex$people), replace = TRUE)
-    expect_identical(boot$draws[i, ], index)
-    expect_identical(boot$rng$replicates[[i]], stream)
+    index <- boot$draws[i, ]
     ids <- sprintf("manual%07d", seq_along(index))
     blocks <- lapply(seq_along(index), function(j) {
       block <- ex$repeated[ex$repeated$person == ex$people$person[index[j]], ]
@@ -69,7 +70,7 @@ test_that("bootstrap draws and full refits agree with an independent manual loop
   expect_equal(anyDuplicated(map[c("replicate", "refit_id")]), 0L)
 })
 
-test_that("attempt streams are reproducible, extendible, and insulated from fitter RNG use", {
+test_that("draws are reproducible, extendible, and precomputed before fitting", {
   ex <- bootstrap_example()
   short <- repair_bootstrap(ex$fit, ex$repeated, ex$people, B = 2, seed = 704)
   long <- repair_bootstrap(ex$fit, ex$repeated, ex$people, B = 3, seed = 704)
@@ -143,10 +144,15 @@ test_that("measurement errors preserve warning messages and stage for every atte
     lme4::lmer(score ~ day + (day | person), data,
       control = lme4::lmerControl(optimizer = "bobyqa", optCtrl = list(maxfun = 100000)))
   }
-  set.seed(810); before <- .Random.seed
+  set.seed(810)
+  expected_draws <- matrix(NA_integer_, 2, nrow(ex$people))
+  for (i in seq_len(2))
+    expected_draws[i, ] <- sample.int(nrow(ex$people), nrow(ex$people), replace = TRUE)
+  expected_rng <- .Random.seed
   expect_warning(boot <- repair_bootstrap(ex$fit, ex$repeated, ex$people, B = 2,
-    refitter = recipe), "2 of 2")
-  expect_identical(.Random.seed, before)
+    seed = 810, refitter = recipe), "2 of 2")
+  expect_identical(boot$draws, expected_draws)
+  expect_identical(.Random.seed, expected_rng)
   expect_false(any(boot$diagnostics$usable))
   expect_true(all(is.na(boot$replicates)))
   expect_identical(boot$diagnostics$stage, rep("replacement_measurement", 2))
@@ -235,10 +241,11 @@ test_that("nlme bootstrap rebuilds correlation and variance structures for sampl
   expect_equal(boot$replicates[1, ], coef(manual), tolerance = 1e-6)
 })
 
-test_that("preflight errors stop before sampling and preserve caller RNG", {
+test_that("preflight errors stop before sampling or setting the requested seed", {
   ex <- bootstrap_example(); wrong <- ex$repeated; wrong$score[1] <- 100
   set.seed(730); before <- .Random.seed; kind <- RNGkind()
-  expect_error(repair_bootstrap(ex$fit, wrong, ex$people, B = 2), "Reference replay does not reproduce")
+  expect_error(repair_bootstrap(ex$fit, wrong, ex$people, B = 2, seed = 41),
+    "Reference replay does not reproduce")
   expect_identical(.Random.seed, before)
   expect_identical(RNGkind(), kind)
   people <- ex$people; people$practice[1] <- NA
@@ -269,15 +276,13 @@ test_that("arguments, interval selection, and numerical eligibility are validate
   expect_error(summary(boot, allow_failed = 1), "allow_failed")
   expect_error(repair_bootstrap_diagnostics(boot, "draw"), "table")
   expect_error(repair_bootstrap_coefficients(ex$fit), "bootstrap")
-  kind <- RNGkind(); seed <- .Random.seed
-  on.exit({ do.call(RNGkind, as.list(kind)); assign(".Random.seed", seed, .GlobalEnv) }, add = TRUE)
-  RNGkind(normal.kind = "Box-Muller"); rnorm(1)
-  before <- .Random.seed
-  expect_error(repair_bootstrap(ex$fit, ex$repeated, ex$people, B = 1), "hidden Box-Muller")
-  expect_identical(.Random.seed, before)
+  kind <- RNGkind()
+  boot <- repair_bootstrap(ex$fit, ex$repeated, ex$people, B = 1, seed = 45)
+  expect_identical(RNGkind(), kind)
+  expect_identical(boot$rng$kind, kind)
 })
 
-test_that("saved bootstrap results dispatch and retain absent RNG state in a fresh R process", {
+test_that("saved bootstrap results dispatch and seeded runs advance the caller RNG", {
   ex <- bootstrap_example()
   boot <- repair_bootstrap(ex$fit, ex$repeated, ex$people, B = 2, seed = 45)
   path <- tempfile(fileext = ".rds"); on.exit(unlink(path), add = TRUE)
@@ -295,10 +300,11 @@ test_that("saved bootstrap results dispatch and retain absent RNG state in a fre
     d <- repair::repair_example
     model <- lme4::lmer(score ~ day + (day | person), d$repeated)
     f <- repair::repair(as.formula('re("day") ~ practice'), model, d$people, "person")
-    if (exists(".Random.seed", .GlobalEnv, inherits = FALSE)) rm(".Random.seed", envir = .GlobalEnv)
+    set.seed(45)
+    before_seed <- .Random.seed
     before <- RNGkind()
-    repair::repair_bootstrap(f, d$repeated, d$people, B = 1)
-    a$absent_seed <- !exists(".Random.seed", .GlobalEnv, inherits = FALSE)
+    repair::repair_bootstrap(f, d$repeated, d$people, B = 1, seed = 45)
+    a$rng_advanced <- !identical(.Random.seed, before_seed)
     a$kind_preserved <- identical(RNGkind(), before)
     a
   }, args = list(path = path, package_path = package_path, source = source), libpath = .libPaths(), timeout = 120)
@@ -310,6 +316,6 @@ test_that("saved bootstrap results dispatch and retain absent RNG state in a fre
   expect_identical(outputs$specification, boot$specification)
   expect_identical(outputs$draws, repair_bootstrap_diagnostics(boot, "draws"))
   expect_identical(outputs$printed, capture.output(print(boot)))
-  expect_true(outputs$absent_seed)
+  expect_true(outputs$rng_advanced)
   expect_true(outputs$kind_preserved)
 })

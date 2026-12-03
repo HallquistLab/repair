@@ -41,11 +41,10 @@ repair_bootstrap_metadata <- function(value, object, method) {
 #' @param B Positive integer number of attempted resamples; default 1999.
 #'   Failed attempts are retained and never replaced. One attempt is permitted
 #'   for diagnostics, but inference requires at least two usable vectors.
-#' @param seed Integer between zero and .Machine$integer.max; default 1.
-#'   Uses saved L'Ecuyer-CMRG streams, Inversion normals, and Rejection sampling.
-#'   Caller RNG kind and .Random.seed are restored on success or error. Box-Muller
-#'   and user-supplied caller RNGs are rejected before changing state because
-#'   their hidden state cannot be restored from .Random.seed.
+#' @param seed Optional integer between zero and .Machine$integer.max; default
+#'   `NULL`. If supplied, it is passed to [set.seed()] immediately before the
+#'   bootstrap draws are generated. Otherwise, the current R RNG state is used.
+#'   The RNG kind is not changed and its state is not restored.
 #' @details Supports the single-model scope of [repair_refit()], including
 #'   contained lmer nuisance effects and supported linear lme covariance structures.
 #'   Measurement and analyzed cohorts must coincide. Reference replay and draw
@@ -54,11 +53,13 @@ repair_bootstrap_metadata <- function(value, object, method) {
 #'   no observations are resampled within a person. The reference cohort and its
 #'   selection/missingness pattern define the sampling population.
 #'
-#'   Each attempt has a separate recorded stream, so fitting RNG use/failure in
-#'   one attempt cannot change subsequent draws. Preflight has its own stream.
-#'   Seeded runs share their first B attempts when extended to larger B in the
-#'   same numerical environment. Cross-version/optimizer bitwise equivalence is
-#'   not promised. Callbacks must be deterministic recipes as in [repair_refit()].
+#'   All resample indices are generated before any replicate is refitted, so
+#'   fitting RNG use or failure cannot change subsequent draws. The function
+#'   consumes the caller's RNG state and does not restore it. Use `set.seed()`
+#'   before the call, or supply `seed`, for reproducible draws with the same R
+#'   version and RNG kind. Earlier draws are unchanged when `B` is increased in
+#'   the same numerical environment. Cross-version/optimizer bitwise equivalence
+#'   is not promised. Callbacks must be deterministic recipes as in [repair_refit()].
 #'
 #'   Errors invalidate the entire coefficient vector. Informational warnings and
 #'   singular-but-usable lmer fits are recorded and retained. No trimming, silent
@@ -80,8 +81,8 @@ repair_bootstrap_metadata <- function(value, object, method) {
 #'   and conditional coefficient table, a B-by-p coefficient matrix (failed rows
 #'   are all NA), replicate diagnostics, source-ID draw indices/cohort, reference
 #'   audit, static `specification` (formula text, effects, ID, measurement settings,
-#'   structural backend and regularization controls), seed streams, and software
-#'   versions. Replicate fitted models and copied
+#'   structural backend and regularization controls), RNG seed/kind metadata,
+#'   and software versions. Replicate fitted models and copied
 #'   raw datasets are not retained. The original fit is unchanged. Use
 #'   [repair_bootstrap_coefficients()] and [repair_bootstrap_diagnostics()] for
 #'   stable tables; `coef()`, `vcov()`, `confint()`, `nobs()`, `summary()` and
@@ -101,31 +102,18 @@ repair_bootstrap_metadata <- function(value, object, method) {
 #' repair_bootstrap_diagnostics(boot)
 #' @export
 repair_bootstrap <- function(object, mlm_data, data, id = NULL,
-                             refitter = NULL, B = 1999L, seed = 1L, tolerance = 1e-6) {
+                             refitter = NULL, B = 1999L, seed = NULL, tolerance = 1e-6) {
   repair_require_model(object); repair_require_fit(object)
   if (any(vapply(object@mlm_fit, repair_is_bayes_plugin, logical(1))))
     repair_error("Bayesian plug-in snapshots are not yet supported by `repair_bootstrap()`; full refitted-workflow coverage remains unvalidated.")
   if (!is.numeric(B) || length(B) != 1L || !is.finite(B) || B < 1 ||
       B %% 1 != 0 || B >= .Machine$integer.max)
     repair_error("`B` must be one positive integer smaller than .Machine$integer.max.")
-  if (!is.numeric(seed) || length(seed) != 1L || !is.finite(seed) || seed < 0 ||
-      seed %% 1 != 0 || seed > .Machine$integer.max)
+  if (!is.null(seed) && (!is.numeric(seed) || length(seed) != 1L || !is.finite(seed) ||
+      seed < 0 || seed %% 1 != 0 || seed > .Machine$integer.max))
     repair_error("`seed` must be one integer between zero and .Machine$integer.max.")
-  B <- as.integer(B); seed <- as.integer(seed)
-  old_kind <- RNGkind()
-  if (old_kind[1L] == "user-supplied" || old_kind[2L] %in% c("Box-Muller", "user-supplied"))
-    repair_error("Bootstrap RNG isolation cannot restore hidden Box-Muller or user-supplied RNG state. Select a standard RNG with Inversion normals first.")
-  had_seed <- exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
-  old_seed <- if (had_seed) get(".Random.seed", envir = .GlobalEnv) else NULL
-  on.exit({
-    do.call(RNGkind, as.list(old_kind))
-    if (had_seed) assign(".Random.seed", old_seed, envir = .GlobalEnv) else
-      if (exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) rm(".Random.seed", envir = .GlobalEnv)
-  }, add = TRUE)
-  RNGkind("L'Ecuyer-CMRG", "Inversion", "Rejection"); set.seed(seed)
-  streams <- vector("list", B + 1L)
-  streams[[1L]] <- get(".Random.seed", envir = .GlobalEnv)
-  for (i in seq_len(B)) streams[[i + 1L]] <- parallel::nextRNGStream(streams[[i]])
+  B <- as.integer(B)
+  if (!is.null(seed)) seed <- as.integer(seed)
   # The public refitter validates the original estimator before any sampling.
   replay <- repair_refit(object, mlm_data, data, id = id,
     refitter = refitter, tolerance = tolerance)
@@ -137,12 +125,14 @@ repair_bootstrap <- function(object, mlm_data, data, id = NULL,
   counts <- vapply(cohort, function(x) sum(as.character(measurement[[a@effects$group[1L]]]) == x), integer(1))
   estimate <- stats::coef(object)
   draws <- matrix(NA_integer_, B, length(cohort))
+  if (!is.null(seed)) set.seed(seed)
+  rng_kind <- RNGkind()
+  for (i in seq_len(B))
+    draws[i, ] <- sample.int(length(cohort), length(cohort), replace = TRUE)
   coefficients <- matrix(NA_real_, B, length(estimate),
     dimnames = list(as.character(seq_len(B)), names(estimate)))
   records <- vector("list", B)
   for (i in seq_len(B)) {
-    assign(".Random.seed", streams[[i + 1L]], envir = .GlobalEnv)
-    draws[i, ] <- sample.int(length(cohort), length(cohort), replace = TRUE)
     warnings <- messages <- character()
     started <- proc.time()[[3L]]
     result <- tryCatch(withCallingHandlers({
@@ -208,8 +198,7 @@ repair_bootstrap <- function(object, mlm_data, data, id = NULL,
       measurement = repair_refit_configuration(object@mlm_fit[[1L]]),
       backend = object@struc_fit@diagnostics$backend,
       regularization = object@struc_fit@diagnostics[c("preliminary_moment_control", "final_moment_control")]),
-    reference = reference, rng = list(seed = seed, kind = c("L'Ecuyer-CMRG", "Inversion", "Rejection"),
-      preflight = streams[[1L]], replicates = streams[-1L]), versions = reference$versions,
+    reference = reference, rng = list(seed = seed, kind = rng_kind), versions = reference$versions,
     call = match.call()), class = "repair_bootstrap")
   if (any(!diagnostics$usable)) cli::cli_warn(
     "{sum(!diagnostics$usable)} of {B} bootstrap attempts failed; all attempts retained. Inference is withheld by default; inspect `repair_bootstrap_diagnostics()`.")

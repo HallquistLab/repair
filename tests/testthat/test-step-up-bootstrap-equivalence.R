@@ -21,11 +21,16 @@ step_up_bootstrap_pair <- function(fit, repeated, people, id, B, seed) {
       warning = function(w) { warnings <<- c(warnings, conditionMessage(w)); invokeRestart("muffleWarning") })
     list(value = value, warnings = warnings, structural = structural)
   }
-  before <- .Random.seed; kind <- RNGkind()
+  expected_rng <- {
+    set.seed(seed)
+    for (i in seq_len(B)) sample.int(nrow(people), nrow(people), replace = TRUE)
+    .Random.seed
+  }
+  kind <- RNGkind()
   actual <- run(FALSE)
-  expect_identical(.Random.seed, before); expect_identical(RNGkind(), kind)
+  expect_identical(.Random.seed, expected_rng); expect_identical(RNGkind(), kind)
   expected <- run(TRUE)
-  expect_identical(.Random.seed, before); expect_identical(RNGkind(), kind)
+  expect_identical(.Random.seed, expected_rng); expect_identical(RNGkind(), kind)
   expect_identical(actual$warnings, expected$warnings)
   expect_identical(actual$structural, expected$structural)
   new <- actual$value; old <- expected$value

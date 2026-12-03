@@ -1,5 +1,8 @@
 # repair (development version)
 
+* Refactor `repair_bootstrap()` to use the caller's R RNG, with an optional
+  `seed = NULL`, and precompute resample indices before fitting replicates.
+  Bootstrap calls now advance rather than restore the caller's RNG state.
 * Add explicit experimental `repair_bayes_plugin()` snapshots for narrowly
   supported sampled Gaussian identity-link brms/rstanarm measurement models.
   Reuse the existing likelihood-only GLS and M-MOM workflow with posterior means

@@ -11,7 +11,7 @@ repair_bootstrap(
   id = NULL,
   refitter = NULL,
   B = 1999L,
-  seed = 1L,
+  seed = NULL,
   tolerance = 1e-06
 )
 }
@@ -34,11 +34,10 @@ formula/argument dependencies. Its reference replay is subject to the same check
 Failed attempts are retained and never replaced. One attempt is permitted
 for diagnostics, but inference requires at least two usable vectors.}
 
-\item{seed}{Integer between zero and .Machine$integer.max; default 1.
-Uses saved L'Ecuyer-CMRG streams, Inversion normals, and Rejection sampling.
-Caller RNG kind and .Random.seed are restored on success or error. Box-Muller
-and user-supplied caller RNGs are rejected before changing state because
-their hidden state cannot be restored from .Random.seed.}
+\item{seed}{Optional integer between zero and .Machine$integer.max; default
+\code{NULL}. If supplied, it is passed to \code{\link[=set.seed]{set.seed()}} immediately before the
+bootstrap draws are generated. Otherwise, the current R RNG state is used.
+The RNG kind is not changed and its state is not restored.}
 
 \item{tolerance}{Positive finite numerical tolerance for identity replay;
 default 1e-6. Identity/schema/scope checks are exact.}
@@ -48,8 +47,8 @@ A separate S3 \code{repair_bootstrap} result containing the original estimate
 and conditional coefficient table, a B-by-p coefficient matrix (failed rows
 are all NA), replicate diagnostics, source-ID draw indices/cohort, reference
 audit, static \code{specification} (formula text, effects, ID, measurement settings,
-structural backend and regularization controls), seed streams, and software
-versions. Replicate fitted models and copied
+structural backend and regularization controls), RNG seed/kind metadata,
+and software versions. Replicate fitted models and copied
 raw datasets are not retained. The original fit is unchanged. Use
 \code{\link[=repair_bootstrap_coefficients]{repair_bootstrap_coefficients()}} and \code{\link[=repair_bootstrap_diagnostics]{repair_bootstrap_diagnostics()}} for
 stable tables; \code{coef()}, \code{vcov()}, \code{confint()}, \code{nobs()}, \code{summary()} and
@@ -73,11 +72,13 @@ uniformly with replacement and refits measurement and structural models;
 no observations are resampled within a person. The reference cohort and its
 selection/missingness pattern define the sampling population.
 
-Each attempt has a separate recorded stream, so fitting RNG use/failure in
-one attempt cannot change subsequent draws. Preflight has its own stream.
-Seeded runs share their first B attempts when extended to larger B in the
-same numerical environment. Cross-version/optimizer bitwise equivalence is
-not promised. Callbacks must be deterministic recipes as in \code{\link[=repair_refit]{repair_refit()}}.
+All resample indices are generated before any replicate is refitted, so
+fitting RNG use or failure cannot change subsequent draws. The function
+consumes the caller's RNG state and does not restore it. Use \code{set.seed()}
+before the call, or supply \code{seed}, for reproducible draws with the same R
+version and RNG kind. Earlier draws are unchanged when \code{B} is increased in
+the same numerical environment. Cross-version/optimizer bitwise equivalence
+is not promised. Callbacks must be deterministic recipes as in \code{\link[=repair_refit]{repair_refit()}}.
 
 Errors invalidate the entire coefficient vector. Informational warnings and
 singular-but-usable lmer fits are recorded and retained. No trimming, silent

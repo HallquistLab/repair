@@ -188,23 +188,23 @@ variance boundaries, and weak corrected moments.
 
 ## Reproducibility and saved results
 
-The serial engine assigns one L'Ecuyer-CMRG stream to preflight and a separate
-stream to each attempt, using Inversion normals and Rejection sampling. A fitting
-failure or RNG use in one attempt cannot change subsequent samples. Extending B
-with the same seed/data/recipe preserves the initial attempts in the same numerical
-environment. `boot$rng` stores those streams; `boot$replicates` is the B-by-p
-coefficient matrix. These are documented result fields, including all failed rows.
+The function uses the caller's current R RNG kind and consumes its random-number
+state. Call `set.seed()` before `repair_bootstrap()` to reproduce a run, or pass
+`seed` to set the seed immediately before resampling. The RNG kind and state are
+not restored. All resample indices are generated before any replicate is refitted,
+so fitting failures or RNG use during a refit cannot change later draws. Increasing
+`B` with the same seed and inputs preserves the initial draws in the same numerical
+environment. `boot$rng` records the seed argument and RNG kind used for sampling;
+`boot$replicates` is the B-by-p coefficient matrix. These are documented result
+fields, including all failed rows.
 
-The caller's RNG kind and `.Random.seed` (including its absence) are restored on
-success or error. Box-Muller and user-supplied caller RNGs are rejected before
-changing state: their hidden state cannot be restored from `.Random.seed`.
 Callbacks remain deterministic, explicit fitting recipes; no guarantee is made
 for callbacks with external state or changing global options.
 
 Save the bootstrap object with `saveRDS()` and reload with `readRDS()` after loading
 `repair`. Extraction needs no original data bindings. The result stores original
 estimates, the conditional comparison table, draws, attempts, reference audit,
-streams, and versions. `boot$specification` records formula text, selected effects,
+RNG metadata, and versions. `boot$specification` records formula text, selected effects,
 ID column, observable measurement settings, structural backend, and regularization
 controls without formula environments or raw datasets. It retains neither every fitted replicate model nor copied
 raw datasets. Retain original inputs, fitting code, and `sessionInfo()` separately
