@@ -1,4 +1,4 @@
-# repair (development version)
+# repair 1.0.1
 
 * Refactor `repair_bootstrap()` to use the caller's R RNG, with an optional
   `seed = NULL`, and precompute resample indices before fitting replicates.
