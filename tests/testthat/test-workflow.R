@@ -132,11 +132,41 @@ test_that("summaries and accessors expose inference and failure without silent N
   ex <- workflow_example()
   fit <- repair(re("Days") ~ x, ex$models, ex$data, "person")
   s <- summary(fit)
-  expect_s3_class(s, "summary_repair")
+  expect_true(S7::S7_inherits(s, class_summary_repair))
+  expect_equal(s$coefficients, fit@struc_fit@coefficients)
   expect_equal(s$n_analyzed, nobs(fit))
   expect_equal(nobs(fit), 18L)
   expect_match(s$inference, "Conditional")
   expect_output(print(fit), "18 analyzed / 18 requested")
+  expect_output(print(fit), "repair v.*Structural Model.*MLMs.*Random Effects.*Posterior Reliability.*Structural Estimates")
+  expect_output(print(fit), "Units: 18 analyzed")
+  expect_output(print(fit), "Model-based SEs and normal 95% CIs")
+  expect_output(print(fit), "Pr\\(>\\|z\\|\\)")
+  significant <- s
+  coefficients <- significant$coefficients
+  coefficients$pval <- c(1e-20, 0.04)
+  S7::prop(significant, "coefficients") <- coefficients
+  significance_output <- capture.output(print(significant))
+  expect_true(any(grepl("Sig\\.", significance_output)))
+  expect_true(any(grepl("\\*\\*\\*", significance_output)))
+  expect_true(any(grepl("<1e-16", significance_output, fixed = TRUE)))
+  expect_true(any(grepl("Signif. codes:", significance_output, fixed = TRUE)))
+  expect_false(grepl("Estimator and diagnostics|Regularization",
+    paste(capture.output(print(fit)), collapse = "\n")))
+  expect_output(print(summary(fit, diagnostics = TRUE)), "Estimator and Diagnostics")
+  expect_output(print(summary(fit, diagnostics = TRUE)), "Regularization")
+  expect_output(print(fit, diagnostics = TRUE), "Estimator and Diagnostics")
+  diagnostic_lines <- capture.output(print(summary(fit, diagnostics = TRUE)))
+  aligned_diagnostics <- diagnostic_lines[grepl(
+    "^  (Cross-model prediction errors|Regularization \\(preliminary / final\\)|Analysis weights|  Largest fraction|  Weight-equivalent units)",
+    diagnostic_lines
+  )]
+  expect_length(aligned_diagnostics, 5L)
+  colon_positions <- regexpr(":", aligned_diagnostics, fixed = TRUE)
+  expect_length(unique(colon_positions[colon_positions > 0L]), 1L)
+  expect_match(aligned_diagnostics[4L], "^    Largest fraction")
+  expect_match(aligned_diagnostics[5L], "^    Weight-equivalent units")
+  expect_error(summary(fit, diagnostics = NA), "diagnostics")
   expect_output(print(fit@analysis_data), "18 people")
   expect_equal(confint(fit, parm = 2, level = .90), confint(fit, parm = "x", level = .90))
   expect_equal(unname(confint(fit, "x", .90)), matrix(coef(fit)["x"] + c(-1, 1) * qnorm(.95) * sqrt(vcov(fit)["x", "x"]), 1), tolerance = 1e-10)
@@ -150,10 +180,15 @@ test_that("summaries and accessors expose inference and failure without silent N
     fit2 <- repair(re("Days") ~ x, ex$models, ex$data, "person", regularization = mode, alpha = a)
     expect_equal(summary(fit2)$regularization$final_moment_control$correction, mode)
   }
+  predictor_fit <- repair(re("Days") ~ re("(Intercept)") + x,
+    ex$models, ex$data, "person")
+  predictor_output <- capture.output(print(predictor_fit))
+  expect_true(any(grepl("re((Intercept))", predictor_output, fixed = TRUE)))
+  expect_false(any(grepl("model =", predictor_output, fixed = TRUE)))
   failed <- fit
   failed@struc_fit <- mmom_failure("case_weights", "No positive case variance")
   expect_false(summary(failed)$converged)
-  expect_output(print(failed), "FAILED")
+  expect_output(print(failed), "Structural fit failed")
   expect_error(coef(failed), "did not converge")
   expect_error(vcov(failed), "did not converge")
   expect_error(confint(failed), "did not converge")
@@ -227,5 +262,5 @@ test_that("summary printing is registered outside the package namespace", {
   fit <- repair(re("Days") ~ x, ex$models, ex$data, "person")
   # Simulate a renderer that cannot find unexported methods by caller lookup.
   external <- list2env(list(x = summary(fit)), parent = baseenv())
-  expect_output(evalq(print(x), external), "REPAIR structural regression")
+  expect_output(evalq(print(x), external), "Structural Model")
 })

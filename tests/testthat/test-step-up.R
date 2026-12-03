@@ -126,7 +126,7 @@ test_that("public refits and bootstrap rerun adaptive selection and preserve sav
   expect_equal(diagnostics$alpha, c(fit@struc_fit@diagnostics$alpha_prelim, fit@struc_fit@diagnostics$alpha_final))
   replay <- repair_refit(fit, repair_example$repeated, repair_example$people)
   expect_equal(coef(replay), coef(fit), tolerance = 1e-8)
-  expect_output(print(fit), "Step-up preliminary")
+  expect_output(print(summary(fit, diagnostics = TRUE)), "Step-up preliminary")
   boot <- repair_bootstrap(fit, mlm_data = repair_example$repeated, data = repair_example$people, B = 3, seed = 41)
   expect_true(all(boot$diagnostics$usable))
   expect_true(any(abs(boot$diagnostics$preliminary_alpha - fit@struc_fit@diagnostics$alpha_prelim) > .01))

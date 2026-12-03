@@ -2,7 +2,6 @@
 
 S3method(base::print,repair_bayes_plugin)
 S3method(base::print,repair_bootstrap)
-S3method(base::print,summary_repair)
 S3method(base::print,summary_repair_bootstrap)
 S3method(base::summary,repair_bootstrap)
 S3method(graphics::plot,repair_reliability)
@@ -33,8 +32,10 @@ export(repair_refit)
 export(repair_reliability)
 export(repair_sensitivity)
 importFrom(Rcpp,evalCpp)
-importFrom(stats,coef)
-importFrom(stats,confint)
-importFrom(stats,nobs)
-importFrom(stats,vcov)
+importFrom(stats,
+  coef,
+  confint,
+  nobs,
+  vcov
+)
 useDynLib(repair, .registration = TRUE)

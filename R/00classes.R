@@ -30,6 +30,38 @@ class_repair_mod <- S7::new_class(
   )
 )
 
+class_summary_repair <- S7::new_class(
+  "class_summary_repair",
+  properties = list(
+    call = S7::class_any,
+    formula = S7::class_any,
+    converged = S7::class_logical,
+    message = S7::class_any,
+    coefficients = S7::class_any,
+    effects = S7::class_any,
+    n_requested = S7::class_any,
+    n_analyzed = S7::class_any,
+    excluded = S7::class_any,
+    unused_prediction_ids = S7::class_any,
+    mlm_backend = S7::class_any,
+    mlm_singular = S7::class_any,
+    mlm_messages = S7::class_any,
+    mlm_models = S7::class_any,
+    cross_model_error = S7::class_any,
+    regularization = S7::class_any,
+    diagnostics = S7::class_any,
+    reliability = S7::class_any,
+    structural_diagnostics = S7::class_any,
+    refit = S7::class_any,
+    inference = S7::class_character,
+    print_diagnostics = S7::class_logical
+  )
+)
+
+S7::method(`$`, class_summary_repair) <- function(x, name) {
+  S7::prop(x, name)
+}
+
 # The assembly boundary has explicit dimensions and IDs, including when inspected
 # or modified by a developer. Matrix/covariance contents are validated by M-MOM.
 class_repair_data <- S7::new_class(
