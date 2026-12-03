@@ -49,13 +49,14 @@ See \code{vignette("bayesian-plugin", package = "repair")}.
 }
 \examples{
 \donttest{
-library(rstanarm)
-growth <- rstanarm::stan_lmer(Reaction ~ Days + (Days | Subject),
-  data = lme4::sleepstudy, chains = 4, seed = 42
-)
-measurement <- repair_bayes_plugin(growth)
-people <- data.frame(Subject = levels(lme4::sleepstudy$Subject), x = 1:18)
-fit <- repair(re("Days") ~ x, measurement, people, "Subject")
-summary(fit)
+if (requireNamespace("rstanarm", quietly = TRUE)) {
+  library(rstanarm)
+  growth <- rstanarm::stan_lmer(Reaction ~ Days + (Days | Subject),
+     data = lme4::sleepstudy, chains = 4, seed = 42)
+  measurement <- repair_bayes_plugin(growth)
+  people <- data.frame(Subject = levels(lme4::sleepstudy$Subject), x = 1:18)
+  fit <- repair(re("Days") ~ x, measurement, people, "Subject")
+  summary(fit)
+}
 }
 }
