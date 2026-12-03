@@ -1,3 +1,5 @@
+# repair 1.0.2
+
 # repair 1.0.1
 
 * Refactor `repair_bootstrap()` to use the caller's R RNG, with an optional
