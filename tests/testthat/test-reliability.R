@@ -48,7 +48,7 @@ test_that("lmer posterior variance agrees with conditional ranef and differs fro
   slope <- p[p$term == "Days", ]
   expect_gt(max(abs(slope$posterior_variance - fit@analysis_data@err_y)), 1e-3)
   expect_equal(summary(fit)$reliability, repair_reliability(fit))
-  expect_output(print(fit), "Posterior reliability.*structural scope")
+  expect_output(print(fit), "Posterior Reliability")
 })
 
 test_that("scopes preserve analyzed IDs and expose MLM-only units", {

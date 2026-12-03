@@ -24,7 +24,10 @@ test_that("native lmer identity replay preserves coefficients, inference, and co
   expect_identical(replay@struc_fit@diagnostics$backend, "r")
   expect_true(summary(replay)$refit$checks$verified)
   expect_identical(summary(replay)$refit$mode, "identity")
-  expect_output(print(replay), "original-data replay verified")
+  expect_output(
+    print(summary(replay, diagnostics = TRUE)),
+    "original-data replay verified"
+  )
   expect_identical(snapshot(ex$fit), before)
   # A replayed native fit remains usable as the reference for a later replay.
   again <- repair_refit(replay, ex$data, ex$people)

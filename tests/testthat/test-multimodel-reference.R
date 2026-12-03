@@ -22,7 +22,10 @@ test_that("dual-process fits reproduce independent production and algebra refere
       expect_equal(focal * case$reporting_scale, case$reported_focal, tolerance = 1e-5)
       expect_identical(summary(fit)$cross_model_error$policy, kind)
       expect_setequal(names(fit@mlm_fit), c("growth", "response"))
-      expect_output(print(fit), if (kind == "independent") "assumed independent" else "user-supplied")
+      expect_output(
+        print(summary(fit, diagnostics = TRUE)),
+        if (kind == "independent") "assumed independent" else "user-supplied"
+      )
       expect_equal(summary(fit)$mlm_models$growth$group, "id")
       expect_equal(summary(fit)$mlm_models$response$group, "subject")
     }

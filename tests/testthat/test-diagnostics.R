@@ -43,7 +43,7 @@ test_that("failed structural fits still expose measurement and scope diagnostics
   for (table in c("weights", "weight_summary", "conditioning", "regularization")) expect_equal(nrow(d[[table]]), 0L)
   expect_true(all(is.finite(d$reliability$reliability)))
   expect_equal(d$scope$n_analyzed, 18L)
-  expect_output(print(fit), "Structural fit FAILED")
+  expect_output(print(fit), "Structural fit failed")
   expect_error(repair_diagnostics(list()), "repair")
 })
 

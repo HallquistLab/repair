@@ -14,6 +14,7 @@
 \alias{nobs,repair::class_repair_mod-method}
 \alias{confint,repair::class_repair_mod-method}
 \alias{summary,repair::class_repair_mod-method}
+\alias{print,repair::class_summary_repair-method}
 \alias{print,repair::class_repair_mod-method}
 \alias{print,repair::class_repair_data-method}
 \title{Extract and summarize a REPAIR fit}
@@ -31,7 +32,10 @@ nobs(object, ...)
 confint(object, parm, level = 0.95, ...)
 
 ## S7 method for class <repair::class_repair_mod>
-summary(object, ...)
+summary(object, diagnostics = FALSE, ...)
+
+## S7 method for class <repair::class_summary_repair>
+print(x, diagnostics = isTRUE(x@print_diagnostics), ...)
 
 ## S7 method for class <repair::class_repair_mod>
 print(x, ...)
@@ -47,20 +51,31 @@ print(x, ...)
 \item{parm}{Coefficient names or integer positions; missing selects all.}
 
 \item{level}{Confidence level strictly between zero and one.}
+
+\item{diagnostics}{If \code{TRUE}, print estimator and diagnostic details.}
 }
 \value{
 \code{coef()} returns a named numeric vector; \code{vcov()} a matrix;
-\code{confint()} a two-column matrix; \code{nobs()} an integer; \code{summary()} a list.
+\code{confint()} a two-column matrix; \code{nobs()} an integer; \code{summary()} an S7
+summary object.
 }
 \description{
-Standard extraction methods operate on \code{\link[=repair]{repair()}} results. \code{summary()} returns
-a list containing a coefficient table, effect sources, sample accounting,
-regularization, MLM messages, posterior reliability, weight
-concentration, and the inference convention. See \code{\link[=repair_reliability]{repair_reliability()}} and
-\code{\link[=repair_diagnostics]{repair_diagnostics()}} for definitions and individual diagnostic tables.
+Standard extraction methods operate on \code{\link[=repair]{repair()}} results. \code{summary()}
+returns an S7 object containing coefficient estimates, effect sources,
+sample accounting, regularization, MLM messages, posterior reliability,
+weight concentration, and the inference convention. See
+\code{\link[=repair_reliability]{repair_reliability()}} and \code{\link[=repair_diagnostics]{repair_diagnostics()}} for definitions and
+diagnostic tables.
+}
+\details{
+Printing focuses on the structural model, MLMs, random effects, reliability,
+and estimates. Use \code{summary(x, diagnostics = TRUE)} to print estimator and
+diagnostic details; important warnings are printed regardless.
 Use \code{\link[=repair_coefficients]{repair_coefficients()}} for a plain coefficient table with a chosen
 confidence level, and \code{\link[=repair_predictions]{repair_predictions()}} for ID-keyed MLM predictions.
-Results from \code{\link[=repair_refit]{repair_refit()}} also expose the replay audit in \code{summary(fit)$refit}.
+Results from \code{\link[=repair_refit]{repair_refit()}} also expose the replay audit in
+\code{summary(fit)$refit}.
+
 \code{nobs()} counts analyzed units, not repeated observations. \code{confint()} uses
 normal quantiles and supports named or integer coefficient selection.
 Failed numerical fits remain inspectable with \code{summary()}; coefficient and

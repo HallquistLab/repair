@@ -219,8 +219,7 @@ S7::method(print, class_summary_repair) <- function(
     )
   }
 
-  version <- as.character(utils::packageVersion("repair"))
-  cat("repair v", version, " Structural Model\n", sep = "")
+  repair_output_header("Structural Model")
   if (length(warnings)) {
     cat("\nWarnings and Important Notes\n\n")
     indent(paste0("- ", unique(warnings)))

@@ -9,7 +9,7 @@ test_that('unqualified quoted and bare terms agree for a single fitted MLM', {
   expect_identical(repair_predictions(bare),repair_predictions(quoted))
   expect_identical(repair_prediction_covariance(bare),repair_prediction_covariance(quoted))
   expect_identical(repair_diagnostics(bare,'regularization'),repair_diagnostics(quoted,'regularization'))
-  expect_output(print(bare),'REPAIR structural regression')
+  expect_output(print(bare),'Structural Model')
 })
 
 test_that('bare names are literal syntax and backticks support scalar coefficient names', {

@@ -2,7 +2,10 @@
 # original model/data bindings, and must dispatch from a reloaded fitted object.
 persistence_outputs <- function(fit) {
   report <- base::summary(fit)
-  report$formula <- base::paste(base::deparse(report$formula), collapse = " ")
+  S7::prop(report, "formula") <- base::paste(
+    base::deparse(report$formula),
+    collapse = " "
+  )
   list(coefficients = stats::coef(fit), vcov = stats::vcov(fit),
     intervals = stats::confint(fit), n = stats::nobs(fit), summary = report,
     printed_summary = utils::capture.output(base::print(base::summary(fit))),

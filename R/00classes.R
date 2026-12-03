@@ -76,11 +76,13 @@ class_repair_data <- S7::new_class(
   validator = function(self) {
     n <- length(self@ids)
     q <- ncol(self@predictors)
-    if (anyNA(self@ids) || anyDuplicated(self@ids)) return("IDs must be nonmissing and unique.")
+    if (anyNA(self@ids) || anyDuplicated(self@ids)) {
+      return("IDs must be nonmissing and unique.")
+    }
     if (!is.matrix(self@predictors) || is.null(q) || q < 1L ||
-        nrow(self@predictors) != n || length(self@outcome) != n ||
-        length(self@err_y) != n || !identical(dim(self@err_x), c(q, q, n)) ||
-        !identical(dim(self@err_xy), c(n, q))) {
+      nrow(self@predictors) != n || length(self@outcome) != n ||
+      length(self@err_y) != n || !identical(dim(self@err_x), c(q, q, n)) ||
+      !identical(dim(self@err_xy), c(n, q))) {
       return("Outcome, predictor, covariance, and ID dimensions must agree.")
     }
     NULL
@@ -201,6 +203,17 @@ class_mlm_elements <- S7::new_class(
     random_covariance = S7::class_any,
     residual_covariance = S7::class_any,
     diagnostics = S7::class_any
+  )
+)
+
+class_repair_mlm_spec <- S7::new_class(
+  "class_repair_mlm_spec",
+  properties = list(
+    formula = S7::class_any,
+    data = S7::class_any,
+    engine = S7::class_character,
+    arguments = S7::class_any,
+    expressions = S7::class_any
   )
 )
 
