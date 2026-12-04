@@ -3,7 +3,7 @@
 persistence_outputs <- function(fit) {
   report <- base::summary(fit)
   S7::prop(report, "formula") <- base::paste(
-    base::deparse(report$formula),
+    base::deparse(report@formula),
     collapse = " "
   )
   list(coefficients = stats::coef(fit), vcov = stats::vcov(fit),
@@ -86,7 +86,7 @@ test_that("a saved nested-nuisance fit retains group identities and reliability 
   fit <- repair(ex$formula, list(growth = ex$model), ex$case$people, "person")
   restored <- expect_fresh_session_roundtrip(fit)
   expect_identical(unique(restored$predictions$group), "person")
-  expect_setequal(restored$summary$mlm_models$growth$nuisance_groups,
+  expect_setequal(restored$summary@mlm_models$growth$nuisance_groups,
     c("person:day", "person:block"))
 })
 
@@ -96,6 +96,6 @@ test_that("a completed refit retains its public audit and tables in a new sessio
   fit <- repair(re("day") ~ practice, model, example$people, "person")
   replay <- repair_refit(fit, example$repeated, example$people)
   restored <- expect_fresh_session_roundtrip(replay)
-  expect_identical(restored$summary$refit$mode, "identity")
-  expect_true(restored$summary$refit$checks$verified)
+  expect_identical(restored$summary@refit$mode, "identity")
+  expect_true(restored$summary@refit$checks$verified)
 })

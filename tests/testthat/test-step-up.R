@@ -148,7 +148,7 @@ test_that("public refits and bootstrap rerun adaptive selection and preserve sav
   path <- tempfile(fileext = ".rds"); on.exit(unlink(path), add = TRUE)
   saveRDS(fit, path)
   saved <- readRDS(path)
-  expect_equal(summary(saved)$diagnostics$step_up, summary(fit)$diagnostics$step_up)
+  expect_equal(summary(saved)@diagnostics$step_up, summary(fit)@diagnostics$step_up)
   expect_error(repair(re("day") ~ practice, model, repair_example$people, "person",
     step_up_control = settings), "only with step-up")
 })

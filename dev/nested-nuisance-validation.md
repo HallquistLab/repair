@@ -53,7 +53,7 @@ They still require an explicit cross-model prediction-error policy.
 
 For a model with multiple groups, canonical labels include model and group.
 Existing single-group labels and public table column schemas are preserved.
-`summary(fit)$mlm_models[[model]]$nuisance_groups` records verified names,
+`summary(fit)@mlm_models[[model]]$nuisance_groups` records verified names,
 and printed summaries identify them. No new diagnostic table or column is needed.
 Saved nested fits are checked in a new R process, including recomputed reliability.
 The existing same-version persistence boundary remains in force.

@@ -78,7 +78,7 @@ repair_assemble <- function(formula, models, data, id, na_action = c("fail", "om
                             cross_model_error = NULL, structural_contrasts = NULL) {
   na_action <- match.arg(na_action)
   models <- normalize_repair_models(models)
-  parsed <- parse_struc_formula(formula, repair_effects(models))
+  parsed <- parse_structural_formula(formula, repair_effects(models))
   cross_error <- repair_cross_error_policy(cross_model_error, parsed)
   if (!is.data.frame(data) || !nrow(data) || anyDuplicated(names(data)) ||
       anyNA(names(data)) || any(!nzchar(names(data)))) {
@@ -96,15 +96,15 @@ repair_assemble <- function(formula, models, data, id, na_action = c("fail", "om
       (is.numeric(data[[id]]) && any(!is.finite(data[[id]])))) {
     repair_error("IDs must be nonmissing, nonempty, finite, and unique: supply one row per unit.")
   }
-  missing_vars <- setdiff(parsed$observed, names(data))
+  missing_vars <- setdiff(parsed@observed, names(data))
   if (length(missing_vars)) repair_error("Observed variables missing from `data`: {.val {missing_vars}}.")
-  if (id %in% parsed$observed) repair_error("The ID column cannot be a structural variable.")
+  if (id %in% parsed@observed) repair_error("The ID column cannot be a structural variable.")
   reason <- rep("", length(ids))
   add_reason <- function(bad, label) {
     reason[bad] <<- ifelse(nzchar(reason[bad]), paste(reason[bad], label, sep = "; "), label)
   }
   work <- data
-  for (variable in parsed$observed) {
+  for (variable in parsed@observed) {
     value <- data[[variable]]
     if (!(is.numeric(value) || is.logical(value) || is.factor(value)) || !is.null(dim(value))) {
       repair_error("Observed structural variables must be numeric, logical, or factors: {.val {variable}}.")
@@ -113,12 +113,12 @@ repair_assemble <- function(formula, models, data, id, na_action = c("fail", "om
     add_reason(bad, paste("missing/nonfinite observed variable", variable))
   }
   predictions <- model_diagnostics <- list()
-  covariances <- array(0, c(length(parsed$effects), length(parsed$effects), length(ids)))
-  effect_models <- vapply(parsed$effects, `[[`, character(1), "model")
-  for (name in parsed$model) {
+  covariances <- array(0, c(length(parsed@effects), length(parsed@effects), length(ids)))
+  effect_models <- vapply(parsed@effects, `[[`, character(1), "model")
+  for (name in parsed@model) {
     model <- models[[name]]
     selected <- which(effect_models == name)
-    effects <- parsed$effects[selected]
+    effects <- parsed@effects[selected]
     group <- effects[[1L]]$group
     nuisance <- repair_validate_target(model, group, name)
     prediction <- repair_ranef_gls(model, target_group = group)
@@ -150,11 +150,11 @@ repair_assemble <- function(formula, models, data, id, na_action = c("fail", "om
                                          cross_error, parsed, ids[keep])
   if (any(!keep)) repair_warn("Omitting {sum(!keep)} analysis row(s); inspect `@diagnostics$excluded`.")
   work <- work[keep, , drop = FALSE]
-  mf <- stats::model.frame(parsed$formula, data = work, na.action = stats::na.fail,
+  mf <- stats::model.frame(parsed@formula, data = work, na.action = stats::na.fail,
                           drop.unused.levels = TRUE)
   y <- stats::model.response(mf)
   if (!is.numeric(y) || !is.null(dim(y))) repair_error("The structural outcome must be numeric.")
-  design <- stats::model.matrix(parsed$formula, data = mf, contrasts.arg = structural_contrasts)
+  design <- stats::model.matrix(parsed@formula, data = mf, contrasts.arg = structural_contrasts)
   x <- design[, colnames(design) != "(Intercept)", drop = FALSE]
   n <- nrow(x)
   q <- ncol(x)
@@ -163,9 +163,9 @@ repair_assemble <- function(formula, models, data, id, na_action = c("fail", "om
   err_x <- array(0, c(q, q, n))
   err_y <- numeric(n)
   err_xy <- matrix(0, n, q)
-  columns <- vapply(parsed$effects, `[[`, character(1), "column")
+  columns <- vapply(parsed@effects, `[[`, character(1), "column")
   predictor_effects <- match(colnames(x), columns)
-  outcome_effect <- match(parsed$outcome, columns)
+  outcome_effect <- match(parsed@outcome, columns)
   for (i in seq_len(n)) {
     for (a in which(!is.na(predictor_effects))) {
       for (b in which(!is.na(predictor_effects))) {
@@ -175,16 +175,16 @@ repair_assemble <- function(formula, models, data, id, na_action = c("fail", "om
     }
     if (!is.na(outcome_effect)) err_y[i] <- covariances[outcome_effect, outcome_effect, i]
   }
-  labels <- vapply(parsed$effects, `[[`, character(1), "label")
+  labels <- vapply(parsed@effects, `[[`, character(1), "label")
   replace <- !is.na(predictor_effects)
   colnames(x)[replace] <- labels[predictor_effects[replace]]
   rownames(x) <- ids[keep]
   dimnames(err_x) <- list(colnames(x), colnames(x), ids[keep])
   dimnames(err_xy) <- list(ids[keep], colnames(x))
   names(y) <- names(err_y) <- ids[keep]
-  effects <- do.call(rbind, lapply(parsed$effects, function(e) {
+  effects <- do.call(rbind, lapply(parsed@effects, function(e) {
     data.frame(model = e$model, group = e$group, term = e$term, label = e$label,
-               role = if (e$column == parsed$outcome) "outcome" else "predictor")
+               role = if (e$column == parsed@outcome) "outcome" else "predictor")
   }))
   class_repair_data(
     formula = formula, ids = ids[keep], outcome = y, predictors = x,
@@ -194,13 +194,13 @@ repair_assemble <- function(formula, models, data, id, na_action = c("fail", "om
       excluded = excluded,
       unused_prediction_ids = if (length(predictions) == 1L) model_diagnostics[[1L]]$unused_prediction_ids else
         lapply(model_diagnostics, `[[`, "unused_prediction_ids"),
-      structural_factors = repair_refit_factors(mf[intersect(parsed$observed, names(mf))], attr(design, "contrasts"), strict = FALSE),
+      structural_factors = repair_refit_factors(mf[intersect(parsed@observed, names(mf))], attr(design, "contrasts"), strict = FALSE),
       id_column = id, group = if (length(predictions) == 1L) model_diagnostics[[1L]]$group else
         vapply(model_diagnostics, `[[`, character(1), "group"),
-      model = parsed$model, na_action = na_action, mlm_models = model_diagnostics,
+      model = parsed@model, na_action = na_action, mlm_models = model_diagnostics,
       cross_model_error = cross_error,
       prediction_semantics = "deviations", conditional_on_stage1 = TRUE),
-      if (length(predictions) == 1L) repair_mlm_diagnostics(models[[parsed$model]]) else list(
+      if (length(predictions) == 1L) repair_mlm_diagnostics(models[[parsed@model]]) else list(
         mlm_backend = vapply(model_diagnostics, `[[`, character(1), "mlm_backend"),
         mlm_singular = vapply(model_diagnostics, `[[`, logical(1), "mlm_singular"),
         mlm_messages = unlist(lapply(model_diagnostics, `[[`, "mlm_messages"))))

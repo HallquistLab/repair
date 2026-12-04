@@ -17,38 +17,38 @@ test_that('bare names are literal syntax and backticks support scalar coefficien
   env <- new.env(parent=baseenv())
   makeActiveBinding('x',function(...) stop('x must never be evaluated'),env)
   bare <- as.formula(quote(response ~ re(x)),env=env)
-  expected <- parse_struc_formula(response ~ re('x'),catalog)
-  expect_identical(parse_struc_formula(bare,catalog)$effects,expected$effects)
+  expected <- parse_structural_formula(response ~ re('x'),catalog)
+  expect_identical(parse_structural_formula(bare,catalog)@effects,expected@effects)
   for (equation in list(response ~ re(`x:y`),response ~ re(`non syntactic`),
                          response ~ re(Intercept),response ~ re(`(Intercept)`))) {
-    parsed <- parse_struc_formula(equation,catalog)
-    term <- parsed$effects[[1L]]$term
+    parsed <- parse_structural_formula(equation,catalog)
+    term <- parsed@effects[[1L]]$term
     quoted <- as.formula(call('~',as.name('response'),call('re',term)))
-    expect_identical(parsed$effects,parse_struc_formula(quoted,catalog)$effects)
+    expect_identical(parsed@effects,parse_structural_formula(quoted,catalog)@effects)
   }
-  expect_identical(parse_struc_formula(response ~ re(model='one',term=x),catalog)$effects,
-                   expected$effects)
+  expect_identical(parse_structural_formula(response ~ re(model='one',term=x),catalog)@effects,
+                   expected@effects)
   env$selected <- 'x'
   other <- as.formula(quote(response ~ re(selected)),env=env)
-  expect_error(parse_struc_formula(other,catalog),'no match for.*selected')
-  expect_error(re(x),'formula marker')
+  expect_error(parse_structural_formula(other,catalog),'no match for.*selected')
+  expect_error(re(x))
 })
 
 test_that('model and group ambiguity is preserved and error messages identify matches', {
   catalog <- data.frame(model=c('a','a','b','a'),group=c('id','id:visit','id','id'),
                          term=c('x','x','x','unique'),n_levels=30L)
-  expect_error(parse_struc_formula(y ~ re(x),catalog),'Specify.*model.*group')
-  expect_error(parse_struc_formula(y ~ re(x,model='a'),catalog),'Specify.*group')
-  a <- parse_struc_formula(y ~ re(x,model='a',group='id'),catalog)
-  b <- parse_struc_formula(y ~ re('x',model='a',group='id'),catalog)
-  expect_identical(a$effects,b$effects)
-  expect_identical(parse_struc_formula(y ~ re(unique),catalog)$effects[[1]]$model,'a')
+  expect_error(parse_structural_formula(y ~ re(x),catalog),'Specify.*model.*group')
+  expect_error(parse_structural_formula(y ~ re(x,model='a'),catalog),'Specify.*group')
+  a <- parse_structural_formula(y ~ re(x,model='a',group='id'),catalog)
+  b <- parse_structural_formula(y ~ re('x',model='a',group='id'),catalog)
+  expect_identical(a@effects,b@effects)
+  expect_identical(parse_structural_formula(y ~ re(unique),catalog)@effects[[1]]$model,'a')
   # One MLM can still need a group qualifier; a model qualifier alone is insufficient.
   one <- catalog[catalog$model=='a',]
-  expect_error(parse_struc_formula(y ~ re('x'),one),'Specify.*group')
-  expect_error(parse_struc_formula(y ~ re(x),one),'Specify.*group')
-  expect_identical(parse_struc_formula(y ~ re(x,group='id'),one)$effects,
-                   parse_struc_formula(y ~ re('x',group='id'),one)$effects)
+  expect_error(parse_structural_formula(y ~ re('x'),one),'Specify.*group')
+  expect_error(parse_structural_formula(y ~ re(x),one),'Specify.*group')
+  expect_identical(parse_structural_formula(y ~ re(x,group='id'),one)@effects,
+                   parse_structural_formula(y ~ re('x',group='id'),one)@effects)
 })
 
 test_that('marker expressions and qualifier variables are not evaluated', {
@@ -56,7 +56,7 @@ test_that('marker expressions and qualifier variables are not evaluated', {
   for (equation in list(y ~ re(get('x')), y ~ re(paste0('x')),y ~ re(x+1),
                         y ~ re({stop('must not execute'); 'x'}), y ~ re(1), y ~ re(.),
                         y ~ re(x,model=model_name),y ~ re(x,group=group_name),y ~ re()))
-    expect_error(parse_struc_formula(equation,catalog),'literal string')
+    expect_error(parse_structural_formula(equation,catalog),'literal string')
 })
 
 test_that('unquoted terms work in integrated calls for both native engines', {

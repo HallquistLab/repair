@@ -204,7 +204,7 @@ MLM can be rebuilt, retaining the structural equation and controls:
 ```{r refit}
 replayed <- repair_refit(fit, mlm_data = list(growth = repair_example$repeated),
   data = people)
-summary(replayed)$refit$checks
+summary(replayed)@refit$checks
 ```
 
 The [refitting guide](vignettes/refitting.Rmd) covers native fitting recipes,

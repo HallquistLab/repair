@@ -58,7 +58,7 @@ divided by N; final weighted moments are sums, matching the research algorithm.
 These criteria depend on predictor units and are not a coverage guarantee.
 
 ```{r search}
-search <- summary(fit)$diagnostics$step_up
+search <- summary(fit)@diagnostics$step_up
 search$preliminary$selected
 search$final$selected
 head(search$preliminary$candidates)
@@ -78,7 +78,7 @@ stricter <- repair(practice ~ re("day"), model, repair_example$people, "person",
   regularization = "step_up",
   step_up_control = list(min_relative_eigenvalue = .999))
 repair_diagnostics(stricter, table = "regularization")
-lapply(summary(stricter)$diagnostics$step_up,
+lapply(summary(stricter)@diagnostics$step_up,
   function(x) x[c("alpha", "met_criteria", "fallback", "reason")])
 ```
 

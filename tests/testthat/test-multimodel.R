@@ -11,7 +11,7 @@ test_that("cross-model covariance aligns by model, coefficient, and person ident
   expect_equal(coef(changed), coef(baseline)[order], tolerance = 1e-9)
   expect_equal(vcov(changed), vcov(baseline)[order, order], tolerance = 1e-9)
   expect_equal(changed@analysis_data@err_xy, baseline@analysis_data@err_xy[70:1, 2:1], tolerance = 1e-9)
-  expect_equal(summary(changed)$cross_model_error$blocks, swapped)
+  expect_equal(summary(changed)@cross_model_error$blocks, swapped)
   zero <- cross; zero[[1]]$covariance[] <- 0
   independent <- repair(ex$formula, ex$models, case$people, "person", cross_model_error = "independent")
   explicit <- repair(ex$formula, ex$models, case$people, "person", cross_model_error = zero)
@@ -114,8 +114,8 @@ test_that("mixed lmer and nlme models preserve their own prediction covariances"
   fit <- repair(ex$formula, ex$models, case$people, "person", cross_model_error = "independent")
   a <- fit@analysis_data
   expect_true(fit@struc_fit@converged)
-  expect_equal(summary(fit)$mlm_models$growth$mlm_backend, "lme4")
-  expect_equal(summary(fit)$mlm_models$response$mlm_backend, "nlme")
+  expect_equal(summary(fit)@mlm_models$growth$mlm_backend, "lme4")
+  expect_equal(summary(fit)@mlm_models$response$mlm_backend, "nlme")
   direct <- repair_ranef_gls(ex$models$growth)
   expect_equal(unname(a@err_x), unname(direct@prediction_error_covariance$id[, , a@ids]))
   expect_true(all(a@err_xy == 0))

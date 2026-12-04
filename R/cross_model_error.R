@@ -1,7 +1,7 @@
 # Validate identities before prediction extraction; alignment to the retained scope happens
 # afterwards. No positional fallback or partially specified zero blocks.
 repair_cross_error_policy <- function(value, parsed) {
-  models <- parsed$model
+  models <- parsed@model
   if (length(models) == 1L) {
     if (!is.null(value)) repair_error("`cross_model_error` applies only when the formula references multiple models; leave it NULL for one model.")
     return(list(policy = "not_applicable", blocks = list()))
@@ -32,7 +32,7 @@ repair_cross_error_policy <- function(value, parsed) {
       repair_error("Cross-model covariance arrays must be finite numeric 3D arrays with unique, nonempty coefficient and ID dimnames.")
     }
     for (j in 1:2) {
-      terms <- vapply(Filter(function(e) e$model == pair[j], parsed$effects), `[[`, character(1), "term")
+      terms <- vapply(Filter(function(e) e$model == pair[j], parsed@effects), `[[`, character(1), "term")
       if (!setequal(dn[[j]], terms)) {
         repair_error("Cross-model covariance term names for model {.val {pair[j]}} must exactly match its selected coefficients.")
       }
@@ -43,8 +43,8 @@ repair_cross_error_policy <- function(value, parsed) {
 }
 
 repair_apply_cross_error <- function(covariances, policy, parsed, ids) {
-  effect_models <- vapply(parsed$effects, `[[`, character(1), "model")
-  effect_terms <- vapply(parsed$effects, `[[`, character(1), "term")
+  effect_models <- vapply(parsed@effects, `[[`, character(1), "model")
+  effect_terms <- vapply(parsed@effects, `[[`, character(1), "term")
   for (block in policy$blocks) {
     a <- which(effect_models == block$models[1])
     b <- which(effect_models == block$models[2])

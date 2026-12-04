@@ -136,7 +136,7 @@ blocks <- list(list(models = c("growth", "response"),
 fit2 <- repair(structural, models2, correlated$people, "person",
                cross_model_error = blocks)
 head(fit2@analysis_data@err_xy)
-summary(fit2)$cross_model_error$policy
+summary(fit2)@cross_model_error$policy
 ```
 
 Term names must exactly cover the coefficients selected by the formula, not
@@ -149,7 +149,7 @@ The complete assembled covariance must be positive semidefinite for each person;
 checking pairs separately would be insufficient for three or more models.
 
 The policy and original supplied blocks remain in
-`fit@analysis_data@diagnostics$cross_model_error` and `summary(fit)$cross_model_error`.
+`fit@analysis_data@diagnostics$cross_model_error` and `summary(fit)@cross_model_error`.
 The estimator's final aligned inputs are `@err_x`, `@err_y`, and `@err_xy`.
 Standard errors condition on the MLM fits and supplied covariance; they
 do not propagate uncertainty in estimating either.

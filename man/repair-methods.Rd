@@ -74,7 +74,7 @@ diagnostic details; important warnings are printed regardless.
 Use \code{\link[=repair_coefficients]{repair_coefficients()}} for a plain coefficient table with a chosen
 confidence level, and \code{\link[=repair_predictions]{repair_predictions()}} for ID-keyed MLM predictions.
 Results from \code{\link[=repair_refit]{repair_refit()}} also expose the replay audit in
-\code{summary(fit)$refit}.
+\code{summary(fit)@refit}.
 
 \code{nobs()} counts analyzed units, not repeated observations. \code{confint()} uses
 normal quantiles and supports named or integer coefficient selection.

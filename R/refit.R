@@ -401,7 +401,7 @@ repair_refit_draw <- function(object, mlm_data, units, id, draw) {
 #'   covariance, predictions, structural inputs, coefficients and their covariance.
 #'   Measurement convergence, specification, and coefficient identities are checked
 #'   again for replacements. Singular but usable MLM fits are retained.
-#'   Warnings/messages are recorded in `summary(result)$refit`; fitting errors stop.
+#'   Warnings/messages are recorded in `summary(result)@refit`; fitting errors stop.
 #'   Original structural formula, regularization and computation backend are retained.
 #'
 #'   `draw` requires matching MLM/structural scopes and a bare target ID.
@@ -409,7 +409,7 @@ repair_refit_draw <- function(object, mlm_data, units, id, draw) {
 #'   Shared nuisance groups are rejected by the ordinary structural validator.
 #'   See `vignette("refitting", package = "repair")` for scope and examples.
 #' @return An ordinary fitted REPAIR object, with a reference/replacement audit
-#'   in `summary(result)$refit`. Original conditional SEs remain conditional;
+#'   in `summary(result)@refit`. Original conditional SEs remain conditional;
 #'   no bootstrap uncertainty or coverage claim is added.
 #' @examples
 #' data(repair_example)
@@ -417,7 +417,7 @@ repair_refit_draw <- function(object, mlm_data, units, id, draw) {
 #' fit <- repair(re("day") ~ practice, growth, repair_example$people, "person")
 #' replay <- repair_refit(fit, repair_example$repeated, repair_example$people)
 #' repair_coefficients(replay)
-#' summary(replay)$refit$checks
+#' summary(replay)@refit$checks
 #' @export
 repair_refit <- function(object, mlm_data, data, new_mlm_data = NULL,
                          new_data = NULL, id = NULL, refitter = NULL, draw = NULL,

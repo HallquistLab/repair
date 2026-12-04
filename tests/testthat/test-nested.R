@@ -31,7 +31,7 @@ test_that("nested nuisance fits reproduce independent GLS and structural referen
       expect_equal(off$covariance, unname(case$error[1, 2, ]), tolerance = 1e-5)
       expect_identical(unique(repair_predictions(fit)$group), "person")
       expect_true(all(grepl('group = "person"', a@effects$label, fixed = TRUE)))
-      expect_setequal(summary(fit)$mlm_models$growth$nuisance_groups,
+      expect_setequal(summary(fit)@mlm_models$growth$nuisance_groups,
         if (kind == "nested_slope") c("person:day", "person:block") else "person:day")
       expect_output(print(summary(fit)), "Nested nuisance groups:")
     }
@@ -123,7 +123,7 @@ test_that("containment follows fitted membership rather than group names or unus
     control = lme4::lmerControl(optimizer = "bobyqa"))
   fit <- repair(ex$formula, list(growth = model), ex$case$people, "person")
   expect_equal(unname(coef(fit)), ex$case$coefficients$estimate, tolerance = 1e-5)
-  expect_identical(summary(fit)$mlm_models$growth$nuisance_groups, "visit")
+  expect_identical(summary(fit)@mlm_models$growth$nuisance_groups, "visit")
 })
 
 test_that("shared nuisance levels are rejected across the entire fitted scope", {

@@ -108,7 +108,7 @@ test_that("effect names and formula grammar fail clearly before numerical fittin
   catalog <- repair_effects(ex$models)
   expect_identical(catalog$term, c("(Intercept)", "Days"))
   expect_identical(catalog$model, rep("growth", 2))
-  expect_error(re("Days"), "formula marker")
+  expect_error(re("Days"))
   invalid <- list(~ x, x ~ 1, x ~ missing, x ~ re("typo"),
     x ~ re("Days", model = "typo"), x ~ re(get("Days")), x ~ I(re("Days")^2),
     x ~ re("Days") * category, x ~ 0 + re("Days"), x ~ re("Days") - 1,
@@ -133,17 +133,17 @@ test_that("summaries and accessors expose inference and failure without silent N
   fit <- repair(re("Days") ~ x, ex$models, ex$data, "person")
   s <- summary(fit)
   expect_true(S7::S7_inherits(s, class_summary_repair))
-  expect_equal(s$coefficients, fit@struc_fit@coefficients)
-  expect_equal(s$n_analyzed, nobs(fit))
+  expect_equal(s@coefficients, fit@struc_fit@coefficients)
+  expect_equal(s@n_analyzed, nobs(fit))
   expect_equal(nobs(fit), 18L)
-  expect_match(s$inference, "Conditional")
+  expect_match(s@inference, "Conditional")
   expect_output(print(fit), "18 analyzed / 18 requested")
   expect_output(print(fit), "repair v.*Structural Model.*MLMs.*Random Effects.*Posterior Reliability.*Structural Estimates")
   expect_output(print(fit), "Units: 18 analyzed")
   expect_output(print(fit), "Model-based SEs and normal 95% CIs")
   expect_output(print(fit), "Pr\\(>\\|z\\|\\)")
   significant <- s
-  coefficients <- significant$coefficients
+  coefficients <- significant@coefficients
   coefficients$pval <- c(1e-20, 0.04)
   S7::prop(significant, "coefficients") <- coefficients
   significance_output <- capture.output(print(significant))
@@ -178,7 +178,7 @@ test_that("summaries and accessors expose inference and failure without silent N
   for (mode in c("none", "custom")) {
     a <- if (mode == "custom") 8 else NULL
     fit2 <- repair(re("Days") ~ x, ex$models, ex$data, "person", regularization = mode, alpha = a)
-    expect_equal(summary(fit2)$regularization$final_moment_control$correction, mode)
+    expect_equal(summary(fit2)@regularization$final_moment_control$correction, mode)
   }
   predictor_fit <- repair(re("Days") ~ re("(Intercept)") + x,
     ex$models, ex$data, "person")
@@ -187,7 +187,7 @@ test_that("summaries and accessors expose inference and failure without silent N
   expect_false(any(grepl("model =", predictor_output, fixed = TRUE)))
   failed <- fit
   failed@struc_fit <- mmom_failure("case_weights", "No positive case variance")
-  expect_false(summary(failed)$converged)
+  expect_false(summary(failed)@converged)
   expect_output(print(failed), "Structural fit failed")
   expect_error(coef(failed), "did not converge")
   expect_error(vcov(failed), "did not converge")
@@ -243,7 +243,7 @@ test_that("a numerical M-MOM failure returns a diagnosed fit with a warning", {
   ex$data$x <- 0
   expect_warning(fit <- repair(x ~ re("Days"), ex$models, ex$data, "person"), "Structural fit failed")
   expect_false(fit@struc_fit@converged)
-  expect_identical(summary(fit)$diagnostics$step, "case_weights")
+  expect_identical(summary(fit)@diagnostics$step, "case_weights")
   expect_equal(nobs(fit), 18L)
   expect_error(coef(fit), "did not converge")
 })

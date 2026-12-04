@@ -46,7 +46,7 @@ default 1e-6. Identity/schema/scope checks are exact.}
 }
 \value{
 An ordinary fitted REPAIR object, with a reference/replacement audit
-in \code{summary(result)$refit}. Original conditional SEs remain conditional;
+in \code{summary(result)@refit}. Original conditional SEs remain conditional;
 no bootstrap uncertainty or coverage claim is added.
 }
 \description{
@@ -70,7 +70,7 @@ Original-data replay checks effective observations, designs, weights/offsets,
 covariance, predictions, structural inputs, coefficients and their covariance.
 Measurement convergence, specification, and coefficient identities are checked
 again for replacements. Singular but usable MLM fits are retained.
-Warnings/messages are recorded in \code{summary(result)$refit}; fitting errors stop.
+Warnings/messages are recorded in \code{summary(result)@refit}; fitting errors stop.
 Original structural formula, regularization and computation backend are retained.
 
 \code{draw} requires matching MLM/structural scopes and a bare target ID.
@@ -84,5 +84,5 @@ growth <- lme4::lmer(score ~ day + (day | person), repair_example$repeated)
 fit <- repair(re("day") ~ practice, growth, repair_example$people, "person")
 replay <- repair_refit(fit, repair_example$repeated, repair_example$people)
 repair_coefficients(replay)
-summary(replay)$refit$checks
+summary(replay)@refit$checks
 }

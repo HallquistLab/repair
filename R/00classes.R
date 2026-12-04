@@ -58,12 +58,19 @@ class_summary_repair <- S7::new_class(
   )
 )
 
-S7::method(`$`, class_summary_repair) <- function(x, name) {
-  S7::prop(x, name)
-}
+class_structural_formula <- S7::new_class(
+  "class_structural_formula",
+  properties = list(
+    formula = S7::class_any,
+    original = S7::class_any,
+    effects = S7::class_any,
+    observed = S7::class_any,
+    model = S7::class_any,
+    outcome = S7::class_character
+  )
+)
 
-# The assembly boundary has explicit dimensions and IDs, including when inspected
-# or modified by a developer. Matrix/covariance contents are validated by M-MOM.
+
 class_repair_data <- S7::new_class(
   "class_repair_data",
   properties = list(

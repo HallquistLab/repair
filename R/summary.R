@@ -13,7 +13,7 @@
 #' Use [repair_coefficients()] for a plain coefficient table with a chosen
 #' confidence level, and [repair_predictions()] for ID-keyed MLM predictions.
 #' Results from [repair_refit()] also expose the replay audit in
-#' `summary(fit)$refit`.
+#' `summary(fit)@refit`.
 #'
 #' `nobs()` counts analyzed units, not repeated observations. `confint()` uses
 #' normal quantiles and supports named or integer coefficient selection.
@@ -213,7 +213,7 @@ S7::method(print, class_summary_repair) <- function(
   if (!is.null(x@refit) && length(unlist(x@refit$warnings))) {
     warnings <- c(
       warnings,
-      "Refit warnings were recorded; inspect summary(fit)$refit$warnings."
+      "Refit warnings were recorded; inspect summary(fit)@refit$warnings."
     )
   }
 
@@ -352,7 +352,7 @@ S7::method(print, class_summary_repair) <- function(
       if (length(unlist(x@refit$warnings))) {
         add_row(
           "Refit warnings",
-          "recorded; inspect summary(fit)$refit$warnings"
+          "recorded; inspect summary(fit)@refit$warnings"
         )
       }
     }
@@ -402,7 +402,7 @@ S7::method(print, class_summary_repair) <- function(
       )
     }
     if (nrow(x@excluded)) {
-      add_row("Excluded IDs and reasons", "inspect summary(fit)$excluded")
+      add_row("Excluded IDs and reasons", "inspect summary(fit)@excluded")
     }
 
     label_width <- max(vapply(rows, function(row) {

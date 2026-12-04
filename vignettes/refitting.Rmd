@@ -39,7 +39,7 @@ replay <- repair_refit(
   fit, mlm_data = list(growth = repeated), data = people
 )
 repair_coefficients(replay)
-summary(replay)$refit$checks
+summary(replay)@refit$checks
 ```
 
 With no replacement arguments, the returned object is the actual refitted
@@ -53,7 +53,7 @@ Reference MLM data must retain the fitted observation row names. The
 adapter selects the original effective rows by these identities; it does not
 re-evaluate old `subset`, `data`, or global-environment expressions. Rows excluded
 from the original MLM fit are listed in
-`summary(replay)$refit$reference_excluded_rows`. Structural exclusion reasons remain
+`summary(replay)@refit$reference_excluded_rows`. Structural exclusion reasons remain
 in `repair_diagnostics(replay, "excluded")`.
 
 ## Fit explicitly changed data or a revised scope
@@ -70,7 +70,7 @@ revised <- repair_refit(
   new_mlm_data = revised_repeated, new_data = revised_people
 )
 repair_coefficients(revised)
-summary(revised)$refit$checks
+summary(revised)@refit$checks
 ```
 
 This estimates the complete procedure on the revised scope. Keeping all original
@@ -132,13 +132,13 @@ recipe <- function(data) {
     control = lme4::lmerControl(optimizer = "bobyqa", optCtrl = list(maxfun = 100000)))
 }
 explicit <- repair_refit(fit, repeated, people, refitter = recipe)
-summary(explicit)$refit$checks
+summary(explicit)@refit$checks
 ```
 
 Measurement failures stop with the reference/replacement stage identified.
 A singular random-effect covariance can be retained when convergence, prediction extraction,
 and structural estimation remain usable. Warnings and messages are recorded in
-`summary(result)$refit$warnings` and `$messages`; informational warnings are not
+`summary(result)@refit$warnings` and `$messages`; informational warnings are not
 blanket failures. Available optimizer failure codes and convergence warnings are
 fatal. Inspect recorded warnings before interpreting a refitted analysis.
 
@@ -151,8 +151,8 @@ and includes the second twice:
 ```{r draw}
 sources <- c(people$person[-1], people$person[2])
 copied <- repair_refit(fit, repeated, people, draw = sources)
-head(summary(copied)$refit$draw)
-summary(copied)$refit$checks
+head(summary(copied)@refit$draw)
+summary(copied)@refit$checks
 ```
 
 Every occurrence gets a new target identity. All of that source person's

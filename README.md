@@ -114,29 +114,34 @@ fit <- repair(
   id = "person"
 )
 summary(fit)
-#> REPAIR structural regression
-#> re("day", model = "growth") ~ practice 
-#> Units: 60 analyzed / 60 requested; 0 excluded
-#> MLM: growth (lme4; group person; 0 IDs outside scope)
-#> Cross-model prediction errors: not applicable (one model)
-#> Predictions: likelihood-only random deviations
-#>   model  group term    role
-#>  growth person  day outcome
+#> repair v1.0.2 Structural Model
 #> 
-#> Posterior reliability (structural scope; equal unit weights):
-#>   model term    role      measure reliability n_units n_defined
-#>  growth  day outcome     marginal       0.943      60        60
-#>  growth  day outcome residualized       0.897      60        60
+#> re("day", model = "growth") ~ practice
+#> Fit: converged; Units: 60 analyzed / 60 requested; 0 excluded
 #> 
-#>             estimate      se  zstat      pval  ci_low ci_high
-#> (Intercept)  -0.7895 0.11473 -6.882 5.905e-12 -1.0144 -0.5647
-#> practice      0.1755 0.02142  8.193 2.548e-16  0.1335  0.2175
+#> MLMs
 #> 
-#> Regularization (preliminary / final): minimum / minimum 
-#> Error-moment subtraction multipliers: 0.95 / 0.95 
-#> Largest analysis-weight fraction: 0.0179 ; weight-equivalent count: 59.8 
-#> Moment conditioning and unit weights: repair_diagnostics(fit).
-#> Conditional on fitted MLM parameters; model-based normal SEs and intervals.
+#>   growth (lme4; group person; 0 IDs outside scope)
+#> 
+#> Random Effects
+#> 
+#>     Model  Group Term    Role
+#>    growth person  day outcome
+#> 
+#> Posterior Reliability
+#> 
+#>     Model Term    Role      Measure Reliability Units Defined
+#>    growth  day outcome     marginal       0.943    60      60
+#>    growth  day outcome residualized       0.897    60      60
+#> 
+#> Structural Estimates
+#> 
+#>               Estimate      SE      Z  Pr(>|z|)   2.5 %  97.5 % Sig.
+#>   (Intercept)  -0.7895 0.11473 -6.882 5.905e-12 -1.0144 -0.5647  ***
+#>   practice      0.1755 0.02142  8.193 2.548e-16  0.1335  0.2175  ***
+#>   ---
+#>   Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+#>   Model-based SEs and normal 95% CIs; conditional on fitted MLM parameters.
 ```
 
 For an integrated call, supply an unfitted first-stage MLM
@@ -303,7 +308,7 @@ equation and controls:
 ``` r
 replayed <- repair_refit(fit, mlm_data = list(growth = repair_example$repeated),
   data = people)
-summary(replayed)$refit$checks
+summary(replayed)@refit$checks
 #>       stage n_rows n_requested n_analyzed           controls verified
 #> 1 reference    586          60         60 recorded_optimizer     TRUE
 ```
@@ -343,8 +348,8 @@ nuisance IDs.
 boot <- repair_bootstrap(fit, repair_example$repeated, people, B = 5, seed = 41)
 repair_bootstrap_coefficients(boot, conf.level = .90)
 #>          term   estimate  std.error   conf.low  conf.high conf.level     method
-#> 1 (Intercept) -0.7895289 0.15787603 -0.9447660 -0.6092946        0.9 percentile
-#> 2    practice  0.1754854 0.03381545  0.1337869  0.2111553        0.9 percentile
+#> 1 (Intercept) -0.7895289 0.11570147 -0.8854882 -0.6294776        0.9 percentile
+#> 2    practice  0.1754854 0.01794459  0.1547556  0.1913462        0.9 percentile
 #>   attempted usable failed conditional_on_success                     inference
 #> 1         5      5      0                  FALSE Experimental person bootstrap
 #> 2         5      5      0                  FALSE Experimental person bootstrap

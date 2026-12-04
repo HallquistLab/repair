@@ -22,8 +22,8 @@ test_that("native lmer identity replay preserves coefficients, inference, and co
   expect_identical(replay@mlm_fit$mlm@optinfo$control, ex$model@optinfo$control)
   expect_identical(replay@mlm_fit$mlm@optinfo$optimizer, "bobyqa")
   expect_identical(replay@struc_fit@diagnostics$backend, "r")
-  expect_true(summary(replay)$refit$checks$verified)
-  expect_identical(summary(replay)$refit$mode, "identity")
+  expect_true(summary(replay)@refit$checks$verified)
+  expect_identical(summary(replay)@refit$mode, "identity")
   expect_output(
     print(summary(replay, diagnostics = TRUE)),
     "original-data replay verified"
@@ -45,8 +45,8 @@ test_that("replacement fits agree with independent manual reconstruction", {
   expect_equal(coef(r), coef(manual), tolerance = 1e-6)
   expect_equal(vcov(r), vcov(manual), tolerance = 1e-6)
   expect_equal(repair_predictions(r), repair_predictions(manual), tolerance = 1e-6)
-  expect_identical(summary(r)$refit$checks$stage, c("reference", "replacement"))
-  expect_equal(summary(r)$refit$checks$n_rows, rep(nrow(d), 2))
+  expect_identical(summary(r)@refit$checks$stage, c("reference", "replacement"))
+  expect_equal(summary(r)@refit$checks$n_rows, rep(nrow(d), 2))
   wrong <- ex$data; wrong$score[1] <- wrong$score[1] + 2
   expect_error(repair_refit(ex$fit, wrong, ex$people, new_mlm_data = d), "Reference replay does not reproduce")
   wrong <- ex$people; wrong$practice[1] <- 100
@@ -62,7 +62,7 @@ test_that("nested deterministic draws duplicate entire people with independent i
     set.seed(703); rng <- .Random.seed
     result <- repair_refit(fit, list(growth = case$data), case$people, draw = draw)
     expect_identical(.Random.seed, rng)
-    map <- summary(result)$refit$draw
+    map <- summary(result)@refit$draw
     expect_identical(map$source_id, draw)
     expect_equal(anyDuplicated(map$refit_id), 0L)
     expect_equal(nobs(result), length(draw))
@@ -168,7 +168,7 @@ test_that("callbacks are explicit and must preserve rows, method and schema", {
     control = lme4::lmerControl(optimizer = "bobyqa", optCtrl = list(maxfun = 100000)))
   replay <- repair_refit(ex$fit, ex$data, ex$people, refitter = recipe)
   expect_equal(coef(replay), coef(ex$fit), tolerance = 1e-6)
-  expect_identical(summary(replay)$refit$adapter, "callback")
+  expect_identical(summary(replay)@refit$adapter, "callback")
   wrong <- function(data) lme4::lmer(score ~ day + (day | person), data, REML = FALSE,
     control = lme4::lmerControl(optimizer = "bobyqa", optCtrl = list(maxfun = 100000)))
   expect_error(repair_refit(ex$fit, ex$data, ex$people, refitter = wrong), "specification")
@@ -213,8 +213,8 @@ test_that("original exclusions are audited and measurement-only people cannot si
   expect_warning(fit <- repair(re("day") ~ practice, ex$model, p, "person", na_action = "omit"), "Omitting 1")
   replay <- repair_refit(fit, ex$data, p)
   expect_equal(nobs(replay), 59L)
-  expect_equal(summary(replay)$refit$checks$n_requested, 60L)
-  expect_true(any(grepl("Omitting 1", summary(replay)$refit$warnings$reference)))
+  expect_equal(summary(replay)@refit$checks$n_requested, 60L)
+  expect_true(any(grepl("Omitting 1", summary(replay)@refit$warnings$reference)))
   expect_error(repair_refit(fit, ex$data, p, draw = fit@analysis_data@ids), "scopes to coincide")
 })
 
@@ -226,7 +226,7 @@ test_that("warnings are visible in the audit and optimizer failure is fatal", {
       control = lme4::lmerControl(optimizer = "bobyqa", optCtrl = list(maxfun = 100000)))
   }
   r <- repair_refit(ex$fit, ex$data, ex$people, refitter = recipe)
-  expect_identical(summary(r)$refit$warnings$reference, "Informational fitting warning")
+  expect_identical(summary(r)@refit$warnings$reference, "Informational fitting warning")
   broken <- function(data) {
     model <- suppressWarnings(recipe(data)); model@optinfo$conv$opt <- 1L; model
   }
@@ -253,7 +253,7 @@ test_that("nlme power and continuous-time correlation recipes are rebuilt with e
     expect_equal(coef(replay), coef(fit), tolerance = 1e-6)
     expect_equal(vcov(replay), vcov(fit), tolerance = 1e-6)
     expect_equal(repair_prediction_covariance(replay), repair_prediction_covariance(fit), tolerance = 1e-6)
-    expect_identical(summary(replay)$refit$checks$controls, "recorded_recipe")
+    expect_identical(summary(replay)@refit$checks$controls, "recorded_recipe")
   }
 })
 
@@ -271,7 +271,7 @@ test_that("nlme control changes require an explicit matching recipe", {
   explicit <- function(data) nlme::lme(score ~ day, random = ~ day | person, data = data,
     control = nlme::lmeControl(msMaxIter = 300))
   r <- repair_refit(f, ex$repeated, ex$people, refitter = explicit)
-  expect_identical(summary(r)$refit$checks$controls, "callback_declared")
+  expect_identical(summary(r)@refit$checks$controls, "callback_declared")
   expect_equal(coef(r), coef(f), tolerance = 1e-6)
 })
 
@@ -287,7 +287,7 @@ test_that("a singular but usable MLM fit is retained", {
   replay <- repair_refit(fit, d, people)
   expect_equal(coef(replay), coef(fit), tolerance = 1e-6)
   expect_true(lme4::isSingular(replay@mlm_fit$mlm))
-  expect_true(length(summary(replay)$refit$messages$reference) > 0L)
+  expect_true(length(summary(replay)@refit$messages$reference) > 0L)
 })
 
 test_that("native replay succeeds in a fresh R process without original call bindings", {
@@ -310,7 +310,7 @@ test_that("native replay succeeds in a fresh R process without original call bin
     payload <- readRDS(path)
     result <- repair::repair_refit(payload$fit, payload$repeated, payload$people)
     list(coefficients = stats::coef(result), covariance = stats::vcov(result),
-      checks = summary(result)$refit$checks)
+      checks = summary(result)@refit$checks)
   }, args = list(path = path, package_path = package_path, source = source), libpath = .libPaths(), timeout = 120)
   expect_equal(actual$coefficients, coef(ex$fit), tolerance = 1e-6)
   expect_equal(actual$covariance, vcov(ex$fit), tolerance = 1e-6)
@@ -349,6 +349,6 @@ test_that("nlme person draws preserve paired observations and agree with a manua
   manual <- repair(as.formula(case$formula), list(growth = manual_model), people, "id")
   expect_equal(coef(result), coef(manual), tolerance = 1e-6)
   expect_equal(vcov(result), vcov(manual), tolerance = 1e-6)
-  expect_identical(summary(result)$refit$draw$source_id, ids)
+  expect_identical(summary(result)@refit$draw$source_id, ids)
   expect_equal(nobs(result), length(ids))
 })

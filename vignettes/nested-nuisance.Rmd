@@ -62,7 +62,7 @@ head(repair_prediction_covariance(analysis))
 
 fit <- repair(equation, models, example$people, id = "person")
 repair_coefficients(fit)
-summary(fit)$mlm_models$growth
+summary(fit)@mlm_models$growth
 ```
 
 This regresses the latent person slope deviation on the person intercept
@@ -74,7 +74,7 @@ one MLM must select the same target group.
 Reported effect labels include the group for models with multiple groups. The
 stable tables retain their existing schemas and explicit model/group/term/ID
 keys. The structural summary identifies the verified nuisance groups; their
-names are also in `summary(fit)$mlm_models$growth$nuisance_groups`.
+names are also in `summary(fit)@mlm_models$growth$nuisance_groups`.
 
 ## What enters prediction extraction and reliability?
 

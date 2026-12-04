@@ -86,7 +86,7 @@ percentile intervals, and scientific coverage validation remain future work.
 ## Results, failures, and compatibility
 
 Results use the existing REPAIR class and generics/table schemas. A public
-`summary(result)$refit` audit records mode, adapter, stage counts, control-check
+`summary(result)@refit` audit records mode, adapter, stage counts, control-check
 status, warnings/messages, optional draw mapping, excluded reference observations,
 and software versions. Native recipe internals stay outside this public summary.
 Default ordinary-fit diagnostics and table columns are preserved.

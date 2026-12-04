@@ -66,8 +66,8 @@ repair_cross_covariance <- function(formula, models, observation_keys,
                                     residual_cross_covariance = NULL,
                                     rho = NULL, ids = NULL) {
   models <- normalize_repair_models(models)
-  parsed <- parse_struc_formula(formula, repair_effects(models))
-  selected <- parsed$model
+  parsed <- parse_structural_formula(formula, repair_effects(models))
+  selected <- parsed@model
   if (length(selected) < 2L) repair_error("Select coefficients from at least two models.")
   if (is.null(rho) == is.null(residual_cross_covariance)) {
     repair_error("Supply exactly one of `rho` and `residual_cross_covariance`.")
@@ -81,7 +81,7 @@ repair_cross_covariance <- function(formula, models, observation_keys,
     repair_error("`observation_keys` must be a uniquely named list covering the referenced models.")
   }
   info <- stats::setNames(lapply(selected, function(name) {
-    effects <- Filter(function(e) e$model == name, parsed$effects)
+    effects <- Filter(function(e) e$model == name, parsed@effects)
     group <- effects[[1L]]$group
     nuisance <- repair_validate_target(models[[name]], group, name)
     elements <- repair_get_mlm_elements(models[[name]])

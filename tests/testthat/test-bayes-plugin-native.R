@@ -60,7 +60,7 @@ bayes_native_test <- function(backend) {
   fit <- repair(re("t") ~ re("(Intercept)") + x, snapshot, people, "id")
   expect_true(fit@struc_fit@converged)
   expect_true(all(is.finite(repair_coefficients(fit)$std.error)))
-  expect_identical(summary(fit)$mlm_models$mlm$coverage, "full_refitted_workflow_unvalidated")
+  expect_identical(summary(fit)@mlm_models$mlm$coverage, "full_refitted_workflow_unvalidated")
   expect_match(repair_diagnostics(fit, table = "mlm")$messages, "not propagated")
   expect_true(all(is.finite(repair_reliability(fit)$reliability)))
   expect_error(repair_refit(fit, effective, people), "not yet supported")

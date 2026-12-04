@@ -32,7 +32,7 @@ test_that("snapshots work through structural fitting, covariance, diagnostics an
     expect_identical(fit@analysis_data@ids, people$id)
     expect_identical(repair_diagnostics(fit, table = "mlm")$backend, "brms")
     expect_match(repair_diagnostics(fit, table = "mlm")$messages, "Experimental")
-    expect_identical(summary(fit)$mlm_models$mlm$stage1_uncertainty, "not_propagated")
+    expect_identical(summary(fit)@mlm_models$mlm$stage1_uncertainty, "not_propagated")
     printed <- capture.output(print(summary(fit)))
     expect_true(any(grepl("Experimental Bayesian plug-in", printed)))
     expect_lt(match("Warnings and Important Notes", printed), match("MLMs", printed))

@@ -31,8 +31,10 @@ re <- function(term, model = NULL, group = NULL) {
   repair_error("`re()` is a formula marker; use it inside `repair()` or `repair_data()`.")
 }
 
-# Deliberately parse a small grammar rather than evaluating arbitrary re() calls.
-parse_struc_formula <- function(formula, catalog) {
+#' Deliberately parse a small grammar rather than evaluating arbitrary re()
+#' calls.
+#' @noRd
+parse_structural_formula <- function(formula, catalog) {
   if (!inherits(formula, "formula") || length(formula) != 3L) {
     repair_error("Supply one two-sided structural formula.")
   }
@@ -117,6 +119,12 @@ parse_struc_formula <- function(formula, catalog) {
       repair_error("All selected random effects from model {.val {name}} must use one target grouping factor.")
     }
   }
-  list(formula = parsed, original = formula, effects = effects, observed = observed,
-       model = used_models, outcome = as.character(lhs))
+  class_structural_formula(
+    formula = parsed,
+    original = formula,
+    effects = effects,
+    observed = observed,
+    model = used_models,
+    outcome = as.character(lhs)
+  )
 }

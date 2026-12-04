@@ -86,7 +86,7 @@ divergences, maximum observed tree depth and configured-depth hits when availabl
 It warns for undefined/high Rhat, low ESS, divergences and depth hits; it does not
 discard draws or diagnose model adequacy. Resolve sampling problems in the
 original fit before interpreting REPAIR. The full audit is available as
-`measurement$diagnostics` and `summary(fit)$mlm_models$mlm` (or your model-list
+`measurement$diagnostics` and `summary(fit)@mlm_models$mlm` (or your model-list
 name), including priors and engine version.
 
 Multiple-model analyses retain the existing explicit cross-model error policy.
