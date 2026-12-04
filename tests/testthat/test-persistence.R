@@ -1,20 +1,36 @@
 # Keep this collector independent of the test environment: the child receives no
 # original model/data bindings, and must dispatch from a reloaded fitted object.
 persistence_outputs <- function(fit) {
+  # Turn S7 objects (and formulas) into plain lists/strings so that
+  # the comparison only looks at values, not class definitions.
+  plain <- function(x) {
+    if (base::inherits(x, "formula")) {
+      return(base::paste(base::deparse(x), collapse = " "))
+    }
+    if (S7::S7_inherits(x)) {
+      x <- base::c(list(.class = base::class(x)[1]), S7::props(x))
+    }
+    if (base::is.list(x) && !base::is.data.frame(x)) {
+      x[] <- base::lapply(x, plain)
+    }
+    x
+  }
+
   report <- base::summary(fit)
   S7::prop(report, "formula") <- base::paste(
     base::deparse(report@formula),
     collapse = " "
   )
   list(coefficients = stats::coef(fit), vcov = stats::vcov(fit),
-    intervals = stats::confint(fit), n = stats::nobs(fit), summary = report,
+    intervals = stats::confint(fit), n = stats::nobs(fit),
+    summary = plain(report),
     printed_summary = utils::capture.output(base::print(base::summary(fit))),
-    coefficient_table = repair::repair_coefficients(fit),
-    predictions = repair::repair_predictions(fit),
-    mlm_predictions = repair::repair_predictions(fit, scope = "all"),
-    covariance = repair::repair_prediction_covariance(fit),
-    reliability = repair::repair_reliability(fit, detail = "unit"),
-    diagnostics = repair::repair_diagnostics(fit))
+    coefficient_table = plain(repair::repair_coefficients(fit)),
+    predictions = plain(repair::repair_predictions(fit)),
+    mlm_predictions = plain(repair::repair_predictions(fit, scope = "all")),
+    covariance = plain(repair::repair_prediction_covariance(fit)),
+    reliability = plain(repair::repair_reliability(fit, detail = "unit")),
+    diagnostics = plain(repair::repair_diagnostics(fit)))
 }
 environment(persistence_outputs) <- baseenv()
 
