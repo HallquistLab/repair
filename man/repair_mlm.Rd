@@ -29,10 +29,10 @@ engine, observation count and supplied argument names without fitting.
 }
 \description{
 Provides a wrapper for specifying a first-step multilevel model
-to pass to \code{\link{repair}} \textit{without} fitting the model first. The
-model is fit once the REPAIR model runs using the specified \code{data}. The
-default backend is \code{lmer} from the \code{lme4} package. The wrapper can be used
-directly in the \code{models} argument of \code{\link{repair}}.
+to pass to \code{\link[=repair]{repair()}} \emph{without} fitting the model first. The model is
+fit once the REPAIR model runs using the specified \code{data}. The default
+backend is \code{lmer} from the \code{lme4} package. The wrapper can be used directly
+in the \code{models} argument of \code{\link[=repair]{repair()}}.
 }
 \details{
 Fitting uses \code{\link[lme4:lmer]{lme4::lmer()}} or \code{\link[nlme:lme]{nlme::lme()}} with native defaults,

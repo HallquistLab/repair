@@ -20,28 +20,28 @@
 \title{Extract and summarize a REPAIR fit}
 \usage{
 ## S7 method for class <repair::class_repair_mod>
-coef(object, ...)
+\special{coef(object, ...)}
 
 ## S7 method for class <repair::class_repair_mod>
-vcov(object, ...)
+\special{vcov(object, ...)}
 
 ## S7 method for class <repair::class_repair_mod>
-nobs(object, ...)
+\special{nobs(object, ...)}
 
 ## S7 method for class <repair::class_repair_mod>
-confint(object, parm, level = 0.95, ...)
+\special{confint(object, parm, level = 0.95, ...)}
 
 ## S7 method for class <repair::class_repair_mod>
-summary(object, diagnostics = FALSE, ...)
+\special{summary(object, ..., diagnostics = FALSE)}
 
 ## S7 method for class <repair::class_summary_repair>
-print(x, diagnostics = isTRUE(x@print_diagnostics), ...)
+\special{print(x, ..., diagnostics = isTRUE(x@print_diagnostics))}
 
 ## S7 method for class <repair::class_repair_mod>
-print(x, ...)
+\special{print(x, ...)}
 
 ## S7 method for class <repair::class_repair_data>
-print(x, ...)
+\special{print(x, ...)}
 }
 \arguments{
 \item{object, x}{A fitted REPAIR model or REPAIR data object.}

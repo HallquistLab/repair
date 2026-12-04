@@ -108,9 +108,8 @@ S7::method(confint, class_repair_mod) <- function(
 #' @rdname repair-methods
 #' @export
 S7::method(summary, class_repair_mod) <- function(
-  object,
-  diagnostics = FALSE,
-  ...
+  object, ...,
+  diagnostics = FALSE
 ) {
   if (!is.logical(diagnostics) || length(diagnostics) != 1L ||
     is.na(diagnostics)) {
@@ -159,9 +158,8 @@ S7::method(summary, class_repair_mod) <- function(
 #' @rdname repair-methods
 #' @export
 S7::method(print, class_summary_repair) <- function(
-  x,
-  diagnostics = isTRUE(x@print_diagnostics),
-  ...
+  x, ...,
+  diagnostics = isTRUE(x@print_diagnostics)
 ) {
   if (!is.logical(diagnostics) || length(diagnostics) != 1L ||
     is.na(diagnostics)) {

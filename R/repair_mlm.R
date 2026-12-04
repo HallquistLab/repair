@@ -1,10 +1,10 @@
 #' @title Specify a first-step multilevel model for REPAIR
 #'
 #' @description Provides a wrapper for specifying a first-step multilevel model
-#' to pass to \code{\link{repair}} \textit{without} fitting the model first. The
-#' model is fit once the REPAIR model runs using the specified `data`. The
-#' default backend is `lmer` from the `lme4` package. The wrapper can be used
-#' directly in the `models` argument of \code{\link{repair}}.
+#' to pass to [repair()] *without* fitting the model first. The model is
+#' fit once the REPAIR model runs using the specified `data`. The default
+#' backend is `lmer` from the `lme4` package. The wrapper can be used directly
+#' in the `models` argument of [repair()].
 #'
 #' @param formula A two-sided formula. For `engine = "lmer"` (default), include
 #'   random effects using lme4 syntax. For `engine = "lme"`, this is the
@@ -55,15 +55,15 @@ repair_mlm <- function(formula, data, engine = c("lmer", "lme"), ...) {
     repair_error("`formula` must be a two-sided MLM formula.")
   }
   if (!is.data.frame(data) || !nrow(data) || anyDuplicated(names(data)) ||
-    anyNA(names(data)) || any(!nzchar(names(data)))) {
+        anyNA(names(data)) || any(!nzchar(names(data)))) {
     repair_error(
       "MLM `data` must be a nonempty data frame with unique column names."
     )
   }
   expressions <- as.list(substitute(list(...)))[-1L]
   if (length(expressions) && (is.null(names(expressions)) ||
-    anyNA(names(expressions)) || any(!nzchar(names(expressions))) ||
-    anyDuplicated(names(expressions)))) {
+        anyNA(names(expressions)) || any(!nzchar(names(expressions))) ||
+        anyDuplicated(names(expressions)))) {
     repair_error(
       "All native fitting arguments in `...` must be uniquely and fully named."
     )
@@ -91,7 +91,7 @@ repair_mlm <- function(formula, data, engine = c("lmer", "lme"), ...) {
     envir = caller
   )
   if (engine == "lmer" && "devFunOnly" %in% names(arguments) &&
-    !identical(arguments$devFunOnly, FALSE)) {
+        !identical(arguments$devFunOnly, FALSE)) {
     repair_error(
       "The lmer engine requires `devFunOnly = FALSE` to return a fitted MLM."
     )
@@ -201,8 +201,8 @@ normalize_repair_models <- function(models) {
     models <- list(mlm = models)
   }
   if (!is.list(models) || !length(models) || is.null(names(models)) ||
-    anyNA(names(models)) || any(!nzchar(names(models))) ||
-    anyDuplicated(names(models))) {
+        anyNA(names(models)) || any(!nzchar(names(models))) ||
+        anyDuplicated(names(models))) {
     repair_error(
       "`models` must be a fitted lmer/lme model,",
       "a `repair_mlm()` specification, a `repair_bayes_plugin()` snapshot,",
