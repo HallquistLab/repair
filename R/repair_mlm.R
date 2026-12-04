@@ -192,8 +192,7 @@ repair_fit_mlm_spec <- function(spec, name) {
 normalize_repair_models <- function(models) {
   if (inherits(models, "brmsfit") || inherits(models, "stanreg")) {
     repair_error(
-      "Bayesian fits require explicit opt-in with `repair_bayes_plugin()`;",
-      "see its supported scope and inference limits."
+      "Bayesian fits require explicit opt-in with `repair_bayes_plugin()`."
     )
   }
   if (inherits(models, "lmerMod") || inherits(models, "lme") ||
@@ -203,11 +202,11 @@ normalize_repair_models <- function(models) {
   if (!is.list(models) || !length(models) || is.null(names(models)) ||
         anyNA(names(models)) || any(!nzchar(names(models))) ||
         anyDuplicated(names(models))) {
-    repair_error(
+    repair_error(c(
       "`models` must be a fitted lmer/lme model,",
       "a `repair_mlm()` specification, a `repair_bayes_plugin()` snapshot,",
       "or a uniquely named list of these."
-    )
+    ))
   }
   is_supported <- vapply(
     models, function(x) {
@@ -219,11 +218,11 @@ normalize_repair_models <- function(models) {
     logical(1)
   )
   if (!all(is_supported)) {
-    repair_error(
+    repair_error(c(
       "Supply Gaussian `lme4::lmer()` or linear `nlme::lme()` models,",
       "or explicitly opt in with `repair_bayes_plugin()` for supported",
       "Bayesian fits."
-    )
+    ))
   }
   # Fit any MLM specifications (these haven't been fit yet)
   for (name in names(models)) {
@@ -342,10 +341,10 @@ repair_validate_target <- function(model, group, name) {
     if (length(shared)) {
       examples <- paste(utils::head(shared, 3L), collapse = ", ")
       repair_error(
-        "Model {.val {name}} has nuisance group {.val {other}} with levels",
-        "shared across target group {.val {group}} (e.g. {examples}).",
-        "Cross-unit prediction-error covariance is currently not supported,",
-        "even with `na_action = \"omit\"`."
+        c("Model {.val {name}} has nuisance group {.val {other}} with levels",
+          "shared across target group {.val {group}} (e.g. {examples})."),
+        c("Cross-unit prediction-error covariance is currently not supported,",
+          "even with `na_action = \"omit\"`.")
       )
     }
   }

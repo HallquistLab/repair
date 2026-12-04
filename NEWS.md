@@ -1,10 +1,26 @@
+# repair 1.1.0
+
+* Documentation and terminology standardization
+* S7 refactors
+* R/ file restructure:
+  * `repair_` prefix added to diagnostics, ranef, reliability, formulas, sensitivity,
+    cross_covariance, and bootstrap
+  * `step_up.R` -> `mmom_stepup.R`
+  * Contents of `extractors.R` moved to `repair_diagnostics.R`
+  * `run_struc.R` renamed to `repair_data.R`; `run_struc` to `repair.R`
+  * `scoring_nlme.R` and `scoring_bayes.R` moved to `utils-repair.R` and deleted
+  * `summary.R` renamed `00methods.R`
+  * `cross_model_error.R` moved to `repair_data.R` and deleted
+
 # repair 1.0.2
 
-# repair 1.0.1
-
-* Refactor `repair_bootstrap()` to use the caller's R RNG, with an optional
+* Edits for CRAN:
+  * \dontrun -> \donttest
+  * Refactor `repair_bootstrap()` to use the caller's R RNG, with an optional
   `seed = NULL`, and precompute resample indices before fitting replicates.
   Bootstrap calls now advance rather than restore the caller's RNG state.
+
+# repair 1.0.1
 * Add explicit experimental `repair_bayes_plugin()` snapshots for narrowly
   supported sampled Gaussian identity-link brms/rstanarm measurement models.
   Reuse the existing likelihood-only GLS and M-MOM workflow with posterior means

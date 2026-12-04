@@ -10,8 +10,7 @@ get_ranef_design <- function(elements, group, rows, level = NULL) {
     if (!is.null(level)) {
       if (!level %in% levels) {
         repair_error(
-          "Grouping level {.val {level}} was not found for grouping ",
-          "factor {.val {group}}."
+          "Grouping level {.val {level}} was not found for grouping factor {.val {group}}."
         )
       }
 
@@ -55,8 +54,7 @@ get_ranef_design <- function(elements, group, rows, level = NULL) {
 
   if (ncol(design) != expected_columns) {
     repair_error(
-      "The random-effects design for grouping factor ",
-      "{.val {group}} has incompatible dimensions."
+      "The random-effects design for grouping factor {.val {group}} has incompatible dimensions."
     )
   }
 
@@ -73,8 +71,7 @@ get_ranef_design <- function(elements, group, rows, level = NULL) {
 
   if (is.na(level_index)) {
     repair_error(
-      "Grouping level {.val {level}} was not found for grouping ",
-      "factor {.val {group}}."
+      "Grouping level {.val {level}} was not found for grouping factor {.val {group}}."
     )
   }
 
@@ -101,8 +98,7 @@ get_ranef_base_covariance <- function(elements, rows) {
   residual_group <- operator$group
   if (is.null(residual_group)) {
     repair_error(
-      "The residual covariance operator does not identify its ",
-      "grouping factor."
+      "The residual covariance operator does not identify its grouping factor."
     )
   }
   residual_values <- as.character(
@@ -121,8 +117,7 @@ get_ranef_base_covariance <- function(elements, rows) {
     local_rows <- match(rows[positions], block_rows)
     if (anyNA(local_rows)) {
       repair_error(
-        "Could not align target rows with the residual covariance ",
-        "block for grouping level {.val {level}}."
+        "Could not align target rows with the residual covariance block for grouping level {.val {level}}."
       )
     }
     block <- operator$matrix(group = residual_group, level = level)
@@ -272,9 +267,8 @@ get_ranef_predictions <- function(elements, group, include_fixed = FALSE) {
 
   if (length(failed_levels)) {
     repair_warn(
-      "Likelihood-only predictions failed for ",
-      "{length(failed_levels)} cluster(s); their predictions and ",
-      "covariances are missing. See {.field diagnostics}."
+      "Likelihood-only predictions failed for {length(failed_levels)} cluster(s).",
+      "Their predictions and covariances are missing. See {.field diagnostics}."
     )
   }
 
@@ -357,7 +351,9 @@ repair_ranef_gls <- function(mlm, target_group = NULL, include_fixed = FALSE) {
   }
 
   if (!inherits(mlm, "lmerMod") && !inherits(mlm, "lme") && !repair_is_bayes_plugin(mlm)) {
-    repair_error("`mlm` must be a Gaussian lmer/lme fit or a `repair_bayes_plugin()` snapshot; GLMMs are not supported.")
+    repair_error(
+      "`mlm` must be a Gaussian lmer/lme fit or a `repair_bayes_plugin()` snapshot; GLMMs are not supported."
+    )
   }
   elements <- repair_get_mlm_elements(mlm)
   group_names <- names(elements@random_terms)
